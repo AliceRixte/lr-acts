@@ -133,7 +133,7 @@ class LAct x s where
 
   -- | Infix synonym or @'lact'@
   --
-  -- The acting part is on the right of the operator (symbolized by @<>@) and
+  -- The acting part is on the left of the operator (symbolized by @<>@) and
   -- the actee on the right (symbolized by @$@), hence the notation @<>$@
   (<>$) :: s -> x -> x
   (<>$) = lact
@@ -416,11 +416,10 @@ instance (RActMn x s, Functor f) => RActMn (f x) (ActMap s)
 instance RAct x s => RActDistrib [x] (ActMap s)
 instance RAct x s => RActNeutral [x] (ActMap s)
 
--- | Lifting an a container as an action using @'foldr'@ (for /left/ actions) or
--- @'foldl'@ (for /right/ actions). For a strict version, use @'ActFold''@.
+-- | Make every element of a foldable structure act on some element.
 --
--- A left action @(<>$)@ can be seen as an operator for the @'foldr'@ function,
--- and a allowing to lift any action to some @'Foldable'@ container.
+-- >> ActFold f <>$ x == foldr (<>$) x f
+-- >> x $<> ActFold f = foldl ($<>) x f
 --
 -- >> ActFold [Sum (1 :: Int), Sum 2, Sum 3] <>$ (4 :: Int)
 -- >  10
@@ -441,11 +440,7 @@ instance (Foldable f, RAct x s) => RAct x (ActFold (f s)) where
   x $<> ActFold f = foldl ($<>) x f
   {-# INLINE ($<>) #-}
 
--- | Lifting an a container as an action using @'fold'r'@ (for /left/ actions)
--- or @'foldl''@ (for /right/ actions). For a lazy version, use @'ActFold'@.
---
--- A left action @(<>$)@ can be seen as an operator for the @'foldr'@ function,
--- and a allowing to lift any action to some @'Foldable'@ container.
+-- | Strict version of @'ActFold'@.
 --
 -- >>> ActFold' [Sum (1 :: Int), Sum 2, Sum 3] <>$ (4 :: Int)
 -- 10
