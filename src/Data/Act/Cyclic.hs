@@ -596,4 +596,3 @@ instance Default x => RActCyclic x (Sg.Last x) where
 instance Default x => RActCyclic x (Mn.Last x) where
   rorigin' = def
   rshift = Mn.Last . Just
-
