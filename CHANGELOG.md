@@ -45,3 +45,7 @@ and this project adheres to the
 ### Breaking changes
 
 - Change the precedence of `(<>$)` and `($<>)` from 5 to 6 to match the precedence of `(<>)`
+
+### Added
+
+- Conversion instances for `Sum` and `Product`

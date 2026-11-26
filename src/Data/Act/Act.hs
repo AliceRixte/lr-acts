@@ -85,7 +85,7 @@ import Data.Group
 import Data.Functor.Identity
 import Data.Foldable
 import Data.Coerce
-
+import Data.Complex
 
 -- | A left action of a set @s@ on another set @x@ is a function that maps
 -- elements of @s@ to functions on @x@.
@@ -629,90 +629,6 @@ instance LAct x (Endo x) where
 instance LActSg x (Endo x)
 instance LActMn x (Endo x)
 
--- | Monoid action
-instance Num x => LAct x (Sum x) where
-  (<>$) s = coerce (s <>)
-  {-# INLINE (<>$) #-}
-
-instance Num x => LActSg x (Sum x)
-instance Num x => LActMn x (Sum x)
-
-
--- | Monoid action
-instance Num x => RAct x (Sum x) where
-  x $<> s = coerce $ coerce x <> s
-  {-# INLINE ($<>) #-}
-
-instance Num x => RActSg x (Sum x)
-instance Num x => RActMn x (Sum x)
-
--- | Monoid action
-instance Num x => LAct x (Product x) where
-  (<>$) s = coerce (s <>)
-  {-# INLINE (<>$) #-}
-
-instance Num x => LActSg x (Product x)
-instance Num x => LActMn x (Product x)
-
--- | Monoid action
-instance Num x => RAct x (Product x) where
-  x $<> s = coerce $ coerce x <> s
-  {-# INLINE ($<>) #-}
-
-instance Num x => RActSg x (Product x)
-instance Num x => RActMn x (Product x)
-
--- | Monoid action
-instance {-# OVERLAPPING #-} Num x => LAct (Sum x) (Sum x) where
-  (<>$) = (<>)
-  {-# INLINE (<>$) #-}
-
-instance {-# OVERLAPPING #-} Num x => LActSg (Sum x) (Sum x)
-instance {-# OVERLAPPING #-} Num x => LActMn (Sum x) (Sum x)
-
--- | Monoid action
-instance {-# OVERLAPPING #-} Num x => RAct (Sum x) (Sum x) where
-  ($<>) = (<>)
-  {-# INLINE ($<>) #-}
-
-instance {-# OVERLAPPING #-} Num x => RActSg (Sum x) (Sum x)
-instance {-# OVERLAPPING #-} Num x => RActMn (Sum x) (Sum x)
-
--- | Monoid action
-instance {-# OVERLAPPING #-}  Num x => LAct (Product x) (Product x) where
-  (<>$) s = coerce (s <>)
-  {-# INLINE (<>$) #-}
-
-instance {-# OVERLAPPING #-} Num x => LActSg (Product x) (Product x)
-instance {-# OVERLAPPING #-} Num x => LActMn (Product x) (Product x)
-
--- | Monoid action
-instance {-# OVERLAPPING #-} Num x => RAct (Product x) (Product x) where
-  ($<>) = (<>)
-  {-# INLINE ($<>) #-}
-
-instance {-# OVERLAPPING #-} Num x => RActSg (Product x) (Product x)
-instance {-# OVERLAPPING #-} Num x => RActMn (Product x) (Product x)
-
--- | Action by morphism of monoids
-instance Num x => LAct (Sum x) (Product x) where
-  (<>$) s = coerce (s <>)
-  {-# INLINE (<>$) #-}
-
-instance Num x => LActSg (Sum x) (Product x)
-instance Num x => LActMn (Sum x) (Product x)
-instance Num x => LActDistrib (Sum x) (Product x)
-instance Num x => LActNeutral (Sum x) (Product x)
-
--- | Action by morphism of monoids
-instance Num x => RAct (Sum x) (Product x) where
-  x $<> s = coerce $ coerce x <> s
-  {-# INLINE ($<>) #-}
-
-instance Num x => RActSg (Sum x) (Product x)
-instance Num x => RActMn (Sum x) (Product x)
-instance Num x => RActDistrib (Sum x) (Product x)
-instance Num x => RActNeutral (Sum x) (Product x)
 
 -- | Monoid action
 instance LAct Bool Any where
@@ -777,3 +693,310 @@ instance RAct x (Mn.Last x) where
 
 instance RActSg x (Mn.Last x)
 instance RActMn x (Mn.Last x)
+
+
+------------------------------------ Sum -------------------------------------
+
+-- TODO
+--
+-- Rational
+-- Other Integral actees
+
+-- | Monoid action
+instance Num x => LAct (Sum x) (Sum x) where
+  (<>$) = (<>)
+  {-# INLINE (<>$) #-}
+
+instance Num x => LActSg (Sum x) (Sum x)
+instance Num x => LActMn (Sum x) (Sum x)
+
+-- | Monoid action
+instance Num x => RAct (Sum x) (Sum x) where
+  ($<>) = (<>)
+  {-# INLINE ($<>) #-}
+
+instance Num x => RActSg (Sum x) (Sum x)
+instance Num x => RActMn (Sum x) (Sum x)
+
+-- | Monoid action
+instance RealFloat x => LAct (Complex x) (Sum x) where
+  Sum s <>$ x = (s :+ 0) + x
+  {-# INLINE (<>$) #-}
+
+instance RealFloat x => LActSg (Complex x) (Sum x)
+instance RealFloat x => LActMn (Complex x) (Sum x)
+
+-- | Monoid action
+instance RealFloat x => RAct (Complex x) (Sum x) where
+  x $<> Sum s = x + (s :+ 0)
+  {-# INLINE ($<>) #-}
+
+instance RealFloat x => RActSg (Complex x) (Sum x)
+instance RealFloat x => RActMn (Complex x) (Sum x)
+
+-- The following instances are incoherent to allow instances of the form
+-- instance Integral s => LAct Int (Sum s)
+--
+-- Such instances first convert via fromIntegral the actor, then add it.
+
+-- | Monoid action
+instance {-# INCOHERENT #-} Num x => LAct x (Sum x) where
+  Sum s <>$ x = s + x
+  {-# INLINE (<>$) #-}
+
+instance {-# INCOHERENT #-} Num x => LActSg x (Sum x)
+instance {-# INCOHERENT #-} Num x => LActMn x (Sum x)
+
+-- | Monoid action
+instance {-# INCOHERENT #-} Num x => RAct x (Sum x) where
+  x $<> Sum s = x + s
+  {-# INLINE ($<>) #-}
+
+instance {-# INCOHERENT #-} Num x => RActSg x (Sum x)
+instance {-# INCOHERENT #-} Num x => RActMn x (Sum x)
+
+-- TODO determine which actions have LActSg and LActMn.
+--
+-- For instance LActSg Int (Sum Int8) is incorrect, because
+-- ( Sum (127 :: Int8) <> Sum (1 :: Int8)) <>$ (0 :: Int) == -128
+--
+-- but
+--
+-- Sum (127 :: Int8) <>$ (Sum (1 :: Int8) <>$ (0 :: Int)) == 128
+--
+
+instance Integral s => LAct Int (Sum s) where
+  Sum s <>$ x = fromIntegral s + x
+  {-# INLINE (<>$) #-}
+
+instance Integral s => LAct Integer (Sum s) where
+  Sum s <>$ x = toInteger s + x
+  {-# INLINE (<>$) #-}
+
+instance Integral s => RAct Int (Sum s) where
+  x $<> Sum s = x + fromIntegral s
+  {-# INLINE ($<>) #-}
+
+instance Integral s => RAct Integer (Sum s) where
+  x $<> Sum s = x + toInteger s
+  {-# INLINE ($<>) #-}
+
+--- RealFrac
+
+instance Integral s => LAct Float (Sum s) where
+  Sum s <>$ x = fromIntegral s + x
+  {-# INLINE (<>$) #-}
+
+instance Integral s => RAct Float (Sum s) where
+  x $<> Sum s = x + fromIntegral s
+  {-# INLINE ($<>) #-}
+
+instance Integral s => LAct Double (Sum s) where
+  Sum s <>$ x = fromIntegral s + x
+  {-# INLINE (<>$) #-}
+
+instance Integral s => RAct Double (Sum s) where
+  x $<> Sum s = x + fromIntegral s
+  {-# INLINE ($<>) #-}
+
+instance {-# OVERLAPPING #-} LAct Float (Sum Double) where
+  Sum s <>$ x = realToFrac s + x
+  {-# INLINE (<>$) #-}
+
+instance {-# OVERLAPPING #-} RAct Float (Sum Double) where
+  x $<> Sum s = x + realToFrac s
+  {-# INLINE ($<>) #-}
+
+instance {-# OVERLAPPING #-} LAct Double (Sum Float) where
+  Sum s <>$ x = realToFrac s + x
+  {-# INLINE (<>$) #-}
+
+instance {-# OVERLAPPING #-} RAct Double (Sum Float) where
+  x $<> Sum s = x + realToFrac s
+  {-# INLINE ($<>) #-}
+
+-- | Monoid action
+instance {-# OVERLAPPING #-} LAct Float (Sum Float) where
+  Sum s <>$ x = s + x
+  {-# INLINE (<>$) #-}
+
+instance LActSg Float (Sum Float)
+instance LActMn Float (Sum Float)
+
+-- | Monoid action
+instance {-# OVERLAPPING #-} RAct Float (Sum Float) where
+  x $<> Sum s = x + s
+  {-# INLINE ($<>) #-}
+
+instance RActSg Float (Sum Float)
+instance RActMn Float (Sum Float)
+
+-- | Monoid action
+instance {-# OVERLAPPING #-} LAct Double (Sum Double) where
+  Sum s <>$ x = s + x
+  {-# INLINE (<>$) #-}
+
+instance LActSg Double (Sum Double)
+instance LActMn Double (Sum Double)
+
+-- | Monoid action
+instance {-# OVERLAPPING #-} RAct Double (Sum Double) where
+  x $<> Sum s = x + s
+  {-# INLINE ($<>) #-}
+
+instance RActSg Double (Sum Double)
+instance RActMn Double (Sum Double)
+
+---------------------------------- Product -----------------------------------
+
+-- | Action by morphism of monoids
+instance Num x => LAct (Sum x) (Product x) where
+  s <>$ Sum x = Sum (s <>$ x)
+  {-# INLINE (<>$) #-}
+
+instance Num x => LActSg (Sum x) (Product x)
+instance Num x => LActMn (Sum x) (Product x)
+instance Num x => LActDistrib (Sum x) (Product x)
+instance Num x => LActNeutral (Sum x) (Product x)
+
+
+-- | Action by morphism of monoids
+instance Num x => RAct (Sum x) (Product x) where
+  Sum x $<> s = Sum (x $<> s)
+  {-# INLINE ($<>) #-}
+
+instance Num x => RActSg (Sum x) (Product x)
+instance Num x => RActMn (Sum x) (Product x)
+instance Num x => RActDistrib (Sum x) (Product x)
+instance Num x => RActNeutral (Sum x) (Product x)
+
+-- | Monoid action
+instance Num x => LAct (Product x) (Product x) where
+  (<>$) s = coerce (s <>)
+  {-# INLINE (<>$) #-}
+
+instance Num x => LActSg (Product x) (Product x)
+instance Num x => LActMn (Product x) (Product x)
+
+-- | Monoid action
+instance Num x => RAct (Product x) (Product x) where
+  ($<>) = (<>)
+  {-# INLINE ($<>) #-}
+
+instance Num x => RActSg (Product x) (Product x)
+instance Num x => RActMn (Product x) (Product x)
+
+
+-- | Monoid action
+instance RealFloat x => LAct (Complex x) (Product x) where
+  Product s <>$ x = (s :+ 0) * x
+  {-# INLINE (<>$) #-}
+
+instance RealFloat x => LActSg (Complex x) (Product x)
+instance RealFloat x => LActMn (Complex x) (Product x)
+
+-- | Monoid action
+instance RealFloat x => RAct (Complex x) (Product x) where
+  x $<> Product s = x * (s :+ 0)
+  {-# INLINE ($<>) #-}
+
+instance RealFloat x => RActSg (Complex x) (Product x)
+instance RealFloat x => RActMn (Complex x) (Product x)
+
+-- As for Sum, incoherence permits more specific actions to coexist.
+
+-- | Monoid action
+instance {-# INCOHERENT #-} Num x => LAct x (Product x) where
+  Product s <>$ x = s * x
+  {-# INLINE (<>$) #-}
+
+instance {-# INCOHERENT #-} Num x => LActSg x (Product x)
+instance {-# INCOHERENT #-} Num x => LActMn x (Product x)
+
+-- | Monoid action
+instance {-# INCOHERENT #-} Num x => RAct x (Product x) where
+  x $<> Product s = x * s
+  {-# INLINE ($<>) #-}
+
+instance {-# INCOHERENT #-} Num x => RActSg x (Product x)
+instance {-# INCOHERENT #-} Num x => RActMn x (Product x)
+
+instance Integral s => LAct Int (Product s) where
+  Product s <>$ x = fromIntegral s * x
+  {-# INLINE (<>$) #-}
+
+instance Integral s => LAct Integer (Product s) where
+  Product s <>$ x = toInteger s * x
+  {-# INLINE (<>$) #-}
+
+instance Integral s => RAct Int (Product s) where
+  x $<> Product s = x * fromIntegral s
+  {-# INLINE ($<>) #-}
+
+instance Integral s => RAct Integer (Product s) where
+  x $<> Product s = x * toInteger s
+  {-# INLINE ($<>) #-}
+
+instance Integral s => LAct Float (Product s) where
+  Product s <>$ x = fromIntegral s * x
+  {-# INLINE (<>$) #-}
+
+instance Integral s => RAct Float (Product s) where
+  x $<> Product s = x * fromIntegral s
+  {-# INLINE ($<>) #-}
+
+instance Integral s => LAct Double (Product s) where
+  Product s <>$ x = fromIntegral s * x
+  {-# INLINE (<>$) #-}
+
+instance Integral s => RAct Double (Product s) where
+  x $<> Product s = x * fromIntegral s
+  {-# INLINE ($<>) #-}
+
+instance {-# OVERLAPPING #-} LAct Float (Product Double) where
+  Product s <>$ x = realToFrac s * x
+  {-# INLINE (<>$) #-}
+
+instance {-# OVERLAPPING #-} RAct Float (Product Double) where
+  x $<> Product s = x * realToFrac s
+  {-# INLINE ($<>) #-}
+
+instance {-# OVERLAPPING #-} LAct Double (Product Float) where
+  Product s <>$ x = realToFrac s * x
+  {-# INLINE (<>$) #-}
+
+instance {-# OVERLAPPING #-} RAct Double (Product Float) where
+  x $<> Product s = x * realToFrac s
+  {-# INLINE ($<>) #-}
+
+-- | Monoid action
+instance {-# OVERLAPPING #-} LAct Float (Product Float) where
+  Product s <>$ x = s * x
+  {-# INLINE (<>$) #-}
+
+instance LActSg Float (Product Float)
+instance LActMn Float (Product Float)
+
+-- | Monoid action
+instance {-# OVERLAPPING #-} RAct Float (Product Float) where
+  x $<> Product s = x * s
+  {-# INLINE ($<>) #-}
+
+instance RActSg Float (Product Float)
+instance RActMn Float (Product Float)
+
+-- | Monoid action
+instance {-# OVERLAPPING #-} LAct Double (Product Double) where
+  Product s <>$ x = s * x
+  {-# INLINE (<>$) #-}
+
+instance LActSg Double (Product Double)
+instance LActMn Double (Product Double)
+
+-- | Monoid action
+instance {-# OVERLAPPING #-} RAct Double (Product Double) where
+  x $<> Product s = x * s
+  {-# INLINE ($<>) #-}
+
+instance RActSg Double (Product Double)
+instance RActMn Double (Product Double)
