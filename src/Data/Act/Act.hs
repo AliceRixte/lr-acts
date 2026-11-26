@@ -137,7 +137,7 @@ class LAct x s where
 
   -- | Infix synonym or @'lact'@
   --
-  -- The acting part is on the right of the operator (symbolized by @<>@) and
+  -- The acting part is on the left of the operator (symbolized by @<>@) and
   -- the actee on the right (symbolized by @$@), hence the notation @<>$@
   (<>$) :: s -> x -> x
   (<>$) = lact
@@ -781,4 +781,3 @@ instance RActSg x (Product s) => RActSg (Sum x) (Product s)
 instance RActMn x (Product s) => RActMn (Sum x) (Product s)
 instance (Num x, RAct x (Product s)) => RActDistrib (Sum x) (Product s)
 instance (Num x, RAct x (Product s)) => RActNeutral (Sum x) (Product s)
-
