@@ -46,6 +46,8 @@ and this project adheres to the
 
 - Change the precedence of `(<>$)` and `($<>)` from 5 to 6 to match the precedence of `(<>)`
 - Fix `RSemidirect` : the definition `(<>)` was wrong (not associative).
+- Remove the deprecated semidirect functions `lerase`, `lforget`, `lembedActor`,
+  `lembedActee`, `rerase`, `rforget`, `rembedActor`, and `rembedActee`.
 
 ### Added
 
