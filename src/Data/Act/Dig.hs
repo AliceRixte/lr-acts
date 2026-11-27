@@ -16,20 +16,20 @@
 --
 -- A digging actor tries to act on every element of a structure.
 --
--- Digging actors are very experimental. Use this at your own risks. Any
+-- Digging actors are very experimental. Use them at your own risk. Any
 -- feedback would be very welcome.
 --
 -- = Usage
 --
 -- == Deep digging
 --
--- Deep digging will try to act as deeper as possible :
+-- Deep digging, for example with '(+$&)', tries to act as deep as possible:
 --
 -- >>> (3 :: Int) +$& (3 :: Float,(4 :: Double, 3 :: Int,(4 :: Integer ,5,6)),5)
 -- (6.0,(7.0,6,(7,8,9)),8)
 --
--- Since it tries to dig indefinitely, deep digging operator end with the
--- character @&@ which represents infinity.
+-- Since they try to dig indefinitely, deep digging operators end with the
+-- character @&@, which represents infinity.
 --
 -- == Shallow digging
 --
@@ -40,28 +40,27 @@
 -- <interactive>:20:20: error: [GHC-39999]
 --     * No instance for `LAct Char (ActSelf String)'
 --
--- Shallow digging solves this problem : it has a maximal digging depth. Here,
--- we only dig twice, to not enter the string :
+-- Shallow digging solves this problem: it has a maximum digging depth. Here,
+-- we only dig twice with '(<>$..)', so we do not enter the string:
 --
 -- >>> ActSelf "Awesome " <>$.. [["turtle"], ["fish"]]
 -- [["Awesome turtle"],["Awesome fish"]]
 --
 -- The number of dots is the depth of the digging.
 --
--- = Digging instances
+-- = #digging-instances# Digging instances
 --
--- To make data type diggable, you need to provide a digging instance. This
--- library provides a mechanism to get both shallow and deep digging by
--- providing a single instance, that specifies one digging step.
+-- To make a data type diggable, you need to provide a diggable 'LAct' (resp.
+-- 'RAct') instance. This library provides a mechanism to get both shallow and
+-- deep digging by providing a single instance that specifies one digging step.
 --
--- Use 'ActDig' to declare a digging step, and 'ActDigMore' to call the next
--- digging steps. For example, here is the instance for digging inside lists :
+-- Use t'ActDig' to declare a digging step, and t'ActDigMore' to call the next
+-- digging steps. For example, here is the instance for digging inside lists:
 --
 -- @
--- instance
---    ( LAct x (ActDigMore d s))
+-- instance LAct x (ActDigMore d s)
 --    => LAct [x] (ActDig d s) where
---    ActDig s <>$ x = map (ActDigMore @d s <>$) x
+--    ActDig s <>$ x = map (ActDigMore \@d s <>$) x
 --    {-# INLINE (<>$) #-}
 -- @
 --
@@ -105,39 +104,44 @@ import Data.Act.Act
 ----------------------------------- Diggers ------------------------------------
 
 
--- | Two digging modes : once for shallow acting, indefinitely for deep acting
+-- | Two digging modes: once for shallow acting, indefinitely for deep acting.
 data Dig = Once | Indefinitely
 
--- | Should we dig more ?
+-- | Should we dig more?
 type family DigMore d = r | r -> d  where
-  DigMore Once = Nothing                    -- No, we just digged
+  DigMore Once = Nothing                    -- No, we just dug
   DigMore Indefinitely = Just Indefinitely  -- Yes, we need to reach the bottom
 
 -- | This action should not be used directly.
 --
 -- The point is that we want to declare only one digging instance, and get
--- ActShallow and ActDeep for free.
+-- t'ActShallow' and t'ActDeep' for free.
 --
 newtype ActDig' (d :: Maybe Dig) s = ActDig' {unactDig :: s}
   deriving stock (Show, Eq)
   deriving newtype (Semigroup, Monoid, Group)
 
--- | ActDig is only useful to declare instances.
---
+-- | t'ActDig' is only useful for declaring instances; see
+-- <#digging-instances digging instances>.
 type ActDig d s = ActDig' (Just d) s
+
+-- | t'ActDigMore' is only useful for declaring instances; see
+-- <#digging-instances digging instances>.
 type ActDigMore d s = ActDig' (DigMore d) s
 
 -- | Acts on every element of a structure.
 --
--- Typically :
+-- Typically:
 --
--- * it acts on sum types by acting on their content
+-- * it acts on sum types by acting on their contents
 -- * it acts on product types by acting on each component and then combining the
---   results using the semigroup operation of @s@
+--   results using the 'Semigroup' operation of @s@
 --
--- Contrarily to @'ActDeep@, this action will only try to deconstruct @x@ once.
+-- Unlike t'ActDeep', this action only tries to deconstruct @x@ once.
 --
--- >>> ActShallow (Sum 1) <>$ [1, 2, 3 ]
+-- For example, with v'ActShallow' and '(<>$)':
+--
+-- >>> ActShallow (Sum (1 :: Int)) <>$ ([1, 2, 3] :: [Int])
 -- [2,3,4]
 --
 -- >>> ActShallow (Sum (1 :: Int)) <>$ (1 :: Int, 2.5 :: Float, pi :: Double)
@@ -147,14 +151,16 @@ type ActShallow s = ActDig Once s
 
 -- | Acts on every element of a structure.
 --
--- Typically :
+-- Typically:
 --
--- * it acts on sum types by acting on their content
+-- * it acts on sum types by acting on their contents
 -- * it acts on product types by acting on each component and then combining the
---   results using the semigroup operation of @s@
+--   results using the 'Semigroup' operation of @s@
 --
--- Contrarily to @'ActShallow'@, this action will try to deconstruct @x@ as much
--- as it can, and only stops until it reaches the bottom.
+-- Unlike t'ActShallow', this action tries to deconstruct @x@ as much as it
+-- can, and only stops when it reaches the bottom.
+--
+-- For example, with v'ActDeep' and '(<>$)':
 --
 -- >>> ActDeep (Sum (3 :: Int)) <>$ (3,(4,5),(2,[3,2,1]))
 -- (6,(7,8),(5,[6,5,4]))
@@ -162,22 +168,25 @@ type ActShallow s = ActDig Once s
 type ActDeep s = ActDig Indefinitely s
 
 
-
+-- | Pretend t'ActDig' is a newtype.
 pattern ActDig :: forall d s. s -> ActDig d s
 pattern ActDig s = ActDig' s
 
 {-# COMPLETE ActDig #-}
 
+-- | Pretend t'ActShallow' is a newtype.
 pattern ActShallow :: s -> ActShallow s
 pattern ActShallow s = ActDig' @(Just Once) s
 
 {-# COMPLETE ActShallow #-}
 
+-- | Pretend t'ActDigMore' is a newtype.
 pattern ActDigMore :: forall d s. s -> ActDigMore d s
 pattern ActDigMore s = ActDig' s
 
 {-# COMPLETE ActDigMore #-}
 
+-- | Pretend t'ActDeep' is a newtype.
 pattern ActDeep :: s -> ActDeep s
 pattern ActDeep s = ActDig @Indefinitely s
 
@@ -185,14 +194,15 @@ pattern ActDeep s = ActDig @Indefinitely s
 
 ---------------------------------- Operators -----------------------------------
 
--- | Deep left action.
+-- | Deep left action: '(<>$&)'.
 --
--- TODO example
+-- >>> Sum (3 :: Int) <>$& ([2,4] :: [Float], (5 :: Double, 6 :: Int))
+-- ([5.0,7.0],(8.0,9))
 --
 (<>$&) :: LAct x (ActDeep s) => s -> x -> x
 (<>$&) s = (ActDeep s <>$)
 
--- | Shallow left action of depth 1.
+-- | Shallow left action of depth 1: '(<>$.)'.
 --
 -- >>> ActSelf "Awesome " <>$. ["turtle", "fish"]
 -- ["Awesome turtle","Awesome fish"]
@@ -200,29 +210,29 @@ pattern ActDeep s = ActDig @Indefinitely s
 (<>$.) :: LAct x (ActShallow s) => s -> x -> x
 (<>$.) s = (ActShallow s <>$)
 
--- | Shallow left action of depth 2.
+-- | Shallow left action of depth 2: '(<>$..)'.
 --
--- -- >>> ActSelf "Awesome " <>$.. ([["turtle"], ["fish"]])
+-- >>> ActSelf "Awesome " <>$.. ([["turtle"], ["fish"]])
 -- [["Awesome turtle"],["Awesome fish"]]
 --
 (<>$..) :: LAct x (ActShallow (ActShallow s)) => s -> x -> x
 (<>$..) s = (ActShallow (ActShallow s) <>$)
 
--- | Shallow left action of depth 2.
+-- | Shallow left action of depth 3: '(<>$...)'.
 --
--- -- >>> ActSelf "Awesome " <>$... ([["turtle"], ["fish"]], [["whale"]])
+-- >>> ActSelf "Awesome " <>$... ([["turtle"], ["fish"]], [["whale"]])
 -- ([["Awesome turtle"],["Awesome fish"]],[["Awesome whale"]])
 --
 (<>$...) :: LAct x (ActShallow (ActShallow (ActShallow s))) => s -> x -> x
 (<>$...) s = (ActShallow (ActShallow (ActShallow s)) <>$)
 
 
--- | Heterogeneous addition.
+-- | Heterogeneous addition: '(+$)'.
 --
 -- >>> (3 :: Int) +$ (4 :: Float)
 -- 7.0
 --
--- There is no digging :
+-- There is no digging:
 --
 -- >>>  (3 :: Int) +$ ([2,4] :: [Float])
 -- <interactive>:8:12: error: [GHC-39999]
@@ -232,7 +242,7 @@ pattern ActDeep s = ActDig @Indefinitely s
 (+$) :: LAct x (Sum s) => s -> x -> x
 s +$ x = Sum s <>$ x
 
--- | Heterogeneous addition with deep digging.
+-- | Heterogeneous addition with deep digging: '(+$&)'.
 --
 -- >>> (3 :: Int) +$& (3,(4,3,(4,5,6)),5)
 -- (6,(7,6,(7,8,9)),8)
@@ -241,10 +251,14 @@ s +$ x = Sum s <>$ x
 (+$&) s = (ActDeep (Sum s) <>$)
 
 
--- | Heterogeneous addition of depth 1.
+-- | Heterogeneous addition of depth 1: '(+$.)'.
+--
+-- For comparison, '(+$)' does not dig:
 --
 -- >>> (3 :: Int) +$ (4 :: Float)
 -- 7.0
+--
+-- With '(+$.)':
 --
 -- >>> (3 :: Int) +$. ([2,4] :: [Float])
 -- [5.0,7.0]
@@ -257,10 +271,15 @@ s +$ x = Sum s <>$ x
 (+$.) :: LAct x (ActShallow (Sum s)) => s -> x -> x
 (+$.) s = (ActShallow (Sum s) <>$)
 
+-- | Heterogeneous addition of depth 2: '(+$..)'.
+--
+-- >>> (3 :: Int) +$.. ([[2],[4]] :: [[Float]])
+-- [[5.0],[7.0]]
+--
 (+$..) :: LAct x (ActShallow (ActShallow (Sum s))) => s -> x -> x
 (+$..) s = (ActShallow (ActShallow (Sum s)) <>$)
 
--- | Heterogeneous addition of depth 3.
+-- | Heterogeneous addition of depth 3: '(+$...)'.
 --
 -- >>> (3 :: Int) +$... ([[[2]], [[4]]] :: [[[Float]]])
 -- [[[5.0]],[[7.0]]]
@@ -268,7 +287,7 @@ s +$ x = Sum s <>$ x
 (+$...) :: LAct x (ActShallow (ActShallow (ActShallow (Sum s)))) => s -> x -> x
 (+$...) s = (ActShallow (ActShallow (ActShallow (Sum s))) <>$)
 
--- | Heterogeneous multiplication without digging.
+-- | Heterogeneous multiplication without digging: '(*$)'.
 --
 -- >>> (3 :: Int) *$ (4 :: Float)
 -- 12.0
@@ -276,7 +295,7 @@ s +$ x = Sum s <>$ x
 (*$) :: LAct x (Product s) => s -> x -> x
 s *$ x = Product s <>$ x
 
--- | Heterogeneous multiplication with deep digging.
+-- | Heterogeneous multiplication with deep digging: '(*$&)'.
 --
 -- >>> (3 :: Int) *$& ([2,4] :: [Float], (5 :: Double, 6 :: Int))
 -- ([6.0,12.0],(15.0,18))
@@ -284,7 +303,7 @@ s *$ x = Product s <>$ x
 (*$&) :: LAct x (ActDeep (Product s)) => s -> x -> x
 (*$&) s = (ActDeep (Product s) <>$)
 
--- | Heterogeneous multiplication of depth 1.
+-- | Heterogeneous multiplication of depth 1: '(*$.)'.
 --
 -- >>> (3 :: Int) *$. ([2,4] :: [Float])
 -- [6.0,12.0]
@@ -292,7 +311,7 @@ s *$ x = Product s <>$ x
 (*$.) :: LAct x (ActShallow (Product s)) => s -> x -> x
 (*$.) s = (ActShallow (Product s) <>$)
 
--- | Heterogeneous multiplication of depth 2.
+-- | Heterogeneous multiplication of depth 2: '(*$..)'.
 --
 -- >>> (3 :: Int) *$.. ([[2],[4]] :: [[Float]])
 -- [[6.0],[12.0]]
@@ -300,7 +319,7 @@ s *$ x = Product s <>$ x
 (*$..) :: LAct x (ActShallow (ActShallow (Product s))) => s -> x -> x
 (*$..) s = (ActShallow (ActShallow (Product s)) <>$)
 
--- | Heterogeneous multiplication of depth 3.
+-- | Heterogeneous multiplication of depth 3: '(*$...)'.
 --
 -- >>> (3 :: Int) *$... ([[[2]], [[4]]] :: [[[Float]]])
 -- [[[6.0]],[[12.0]]]
