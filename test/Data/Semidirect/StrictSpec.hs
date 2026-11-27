@@ -23,7 +23,7 @@ spec = do
         Strict.RPair (Sum (x :: Int)) (Product (s :: Int))
         <> Strict.RPair (Sum y) (Product t)
         `shouldBe`
-        Strict.RPair (Sum (x + s*y)) (Product (s*t))
+        Strict.RPair (Sum (x*t + y)) (Product (s*t))
     it "Product on Sum Monoid" $
       mempty `shouldBe`
         Strict.RPair (mempty :: Sum Int) (mempty :: Product Int)

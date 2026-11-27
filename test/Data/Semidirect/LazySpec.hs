@@ -23,7 +23,7 @@ spec = do
         Lazy.RPair (Sum (x :: Int)) (Product (s :: Int))
         <> Lazy.RPair (Sum y) (Product t)
         `shouldBe`
-        Lazy.RPair (Sum (x + s*y)) (Product (s*t))
+        Lazy.RPair (Sum (x*t + y)) (Product (s*t))
     it "Product on Sum Monoid" $
       mempty `shouldBe`
         Lazy.RPair (mempty :: Sum Int) (mempty :: Product Int)
