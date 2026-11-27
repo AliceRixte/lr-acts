@@ -44,6 +44,8 @@ library:
 tests:
   lr-acts-test:
     main:                Spec.hs
+    build-tools:
+    - hspec-discover:hspec-discover >= 2.11
     dependencies:
     - lr-acts
     - hspec >= 2.11

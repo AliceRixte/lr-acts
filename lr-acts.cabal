@@ -55,12 +55,18 @@ test-suite lr-acts-test
   type: exitcode-stdio-1.0
   main-is: Spec.hs
   other-modules:
+      Data.Act.ActSpec
+      Data.Act.DigSpec
+      Data.Semidirect.LazySpec
+      Data.Semidirect.StrictSpec
       Paths_lr_acts
   autogen-modules:
       Paths_lr_acts
   hs-source-dirs:
       test
   ghc-options: -Wall -threaded
+  build-tool-depends:
+      hspec-discover:hspec-discover >=2.11
   build-depends:
       QuickCheck >=2.14.3
     , base >=4.18 && <5
