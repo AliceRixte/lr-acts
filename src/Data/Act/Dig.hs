@@ -7,7 +7,7 @@
 -- |
 --
 -- Module      :  Data.Act.Dig
--- Description :  Actions of sets, semigroups, monoids and groups.
+-- Description :  Digging actors.
 -- Copyright   :  (c) Alice Rixte 2024
 -- License     :  BSD 3
 -- Maintainer  :  alice.rixte@u-bordeaux.fr
