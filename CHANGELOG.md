@@ -49,3 +49,4 @@ and this project adheres to the
 ### Added
 
 - Conversion instances for `Sum` and `Product`
+- Digging actors
