@@ -241,8 +241,6 @@ type LActSgMorph x s =  (LActSg x s, LActDistrib x s)
 --
 class (LAct x s, Monoid x) => LActNeutral x s
 
-
-
 -- | A left action by morphism of monoids i.e. such that @(s <>$)@ is a morphism of monoids.
 --
 -- This is equivalent to satisfy the three following properties :
@@ -306,7 +304,6 @@ type RActGp x s = (RActMn x s, Group s)
 --
 class (RAct x s, Semigroup x) => RActDistrib x s
 
-
 -- | A right action by morphism of semigroups
 --
 -- Whenever the constaints @'RActSg' x s@ and @'RActDistrib' x s@ are satisfied,
@@ -319,7 +316,7 @@ type RActSgMorph x s =  (RActSg x s, RActDistrib x s)
 --
 -- Instances must satisfy the following law :
 --
--- @ x $<> mempty == x @
+-- @ 'mempty' $<> s == 'mempty' @
 --
 class (RAct x s, Monoid x) => RActNeutral x s
 

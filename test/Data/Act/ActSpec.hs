@@ -1,4 +1,5 @@
 {-# LANGUAGE DerivingVia                #-}
+{-# LANGUAGE AllowAmbiguousTypes        #-}
 
 module Data.Act.ActSpec (spec) where
 

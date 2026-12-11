@@ -58,6 +58,8 @@ test-suite lr-acts-test
   other-modules:
       Data.Act.ActSpec
       Data.Act.DigSpec
+      Data.Act.InstancesSpec
+      Data.Act.Laws
       Data.Semidirect.LazySpec
       Data.Semidirect.StrictSpec
       Paths_lr_acts
