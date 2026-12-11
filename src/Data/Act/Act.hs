@@ -52,8 +52,11 @@
 --------------------------------------------------------------------------------
 
 module Data.Act.Act
-  ( -- * Left actions
-    LAct (..)
+  (
+  -- * Left actions
+  , LAct (..)
+  , (+$)
+  , (*$)
   , LActSg
   , LActMn
   , LActGp
@@ -63,6 +66,8 @@ module Data.Act.Act
   , LActMnMorph
   -- * Right actions
   , RAct (..)
+  , ($+)
+  , ($*)
   , RActSg
   , RActMn
   , RActGp
@@ -139,6 +144,55 @@ class LAct x s where
   (<>$) = lact
   {-# INLINE (<>$) #-}
   infixr 6 <>$
+
+-- | Heterogeneous addition: '(+$)'.
+--
+-- It uses the 'Sum' newtype to choose which 'LActy' instance to use.
+--
+-- >>> (3 :: Int) +$ (4 :: Float)
+-- 7.0
+--
+-- >>> a +$ b == Sum a <>$ b
+--
+(+$) :: LAct x (Sum s) => s -> x -> x
+s +$ x = Sum s <>$ x
+
+-- | Heterogeneous right addition: '($+)'.
+--
+-- It uses the 'Sum' newtype to choose which 'RActy' instance to use.
+--
+-- >>> (4 :: Float) $+ (3 :: Int)
+-- 7.0
+--
+-- >>> b $+ a == b $<> Sum a
+--
+($+) :: RAct x (Sum s) => x -> s -> x
+x $+ s = x $<> Sum s
+
+-- | Heterogeneous multiplication without digging: '(*$)'.
+--
+-- It uses the 'Product' newtype to choose which 'LActy' instance to use.
+--
+-- >>> (3 :: Int) *$ (4 :: Float)
+-- 12.0
+--
+-- >>> a *$ b == Product a <>$ b
+--
+(*$) :: LAct x (Product s) => s -> x -> x
+s *$ x = Product s <>$ x
+
+-- | Heterogeneous right multiplication without digging: '($*)'.
+--
+-- It uses the 'Product' newtype to choose which 'RActy' instance to use.
+--
+-- >>> (4 :: Float) $* (3 :: Int)
+-- 12.0
+--
+-- >>> b $* a == b $<> Product a
+--
+($*) :: RAct x (Product s) => x -> s -> x
+x $* s = x $<> Product s
+
 
 -- | A left semigroup action
 --

@@ -70,33 +70,29 @@ module Data.Act.Dig
   (
   -- * Operators
     (<>$&)
-    , ($<>&)
+  , ($<>&)
   , (<>$.)
-    , ($<>.)
+  , ($<>.)
   , (<>$..)
-    , ($<>..)
+  , ($<>..)
   , (<>$...)
-    , ($<>...)
-  , (+$)
-    , ($+)
+  , ($<>...)
   , (+$&)
-    , ($+&)
+  , ($+&)
   , (+$.)
-    , ($+.)
+  , ($+.)
   , (+$..)
-    , ($+..)
+  , ($+..)
   , (+$...)
-    , ($+...)
-  , (*$)
-    , ($*)
+  , ($+...)
   , (*$&)
-    , ($*&)
+  , ($*&)
   , (*$.)
-    , ($*.)
+  , ($*.)
   , (*$..)
-    , ($*..)
+  , ($*..)
   , (*$...)
-    , ($*...)
+  , ($*...)
   -- * Diggers
   , ActShallow
   , pattern ActShallow
@@ -256,26 +252,6 @@ x $<>.. s = x $<> ActShallow (ActShallow s)
 ($<>...) :: RAct x (ActShallow (ActShallow (ActShallow s))) => x -> s -> x
 x $<>... s = x $<> ActShallow (ActShallow (ActShallow s))
 
-
--- | Heterogeneous addition: '(+$)'.
---
--- >>> (3 :: Int) +$ (4 :: Float)
--- 7.0
---
--- There is no digging:
---
--- >>>  (3 :: Int) +$ ([2,4] :: [Float])
--- <interactive>:8:12: error: [GHC-39999]
---     * No instance for `LAct [Float] (Sum Int)'
---         arising from a use of `+$'
---
-(+$) :: LAct x (Sum s) => s -> x -> x
-s +$ x = Sum s <>$ x
-
--- | Heterogeneous right addition: '($+)'.
-($+) :: RAct x (Sum s) => x -> s -> x
-x $+ s = x $<> Sum s
-
 -- | Heterogeneous addition with deep digging: '(+$&)'.
 --
 -- >>> (3 :: Int) +$& (3,(4,3,(4,5,6)),5)
@@ -335,18 +311,6 @@ x $+.. s = x $<> ActShallow (ActShallow (Sum s))
 -- | Heterogeneous right addition of depth 3: '($+...)'.
 ($+...) :: RAct x (ActShallow (ActShallow (ActShallow (Sum s)))) => x -> s -> x
 x $+... s = x $<> ActShallow (ActShallow (ActShallow (Sum s)))
-
--- | Heterogeneous multiplication without digging: '(*$)'.
---
--- >>> (3 :: Int) *$ (4 :: Float)
--- 12.0
---
-(*$) :: LAct x (Product s) => s -> x -> x
-s *$ x = Product s <>$ x
-
--- | Heterogeneous right multiplication: '($*)'.
-($*) :: RAct x (Product s) => x -> s -> x
-x $* s = x $<> Product s
 
 -- | Heterogeneous multiplication with deep digging: '(*$&)'.
 --

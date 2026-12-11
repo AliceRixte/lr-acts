@@ -24,6 +24,12 @@ newtype Duration = Duration Days
 spec :: Spec
 spec = do
   describe "Action" $ do
+    describe "heterogeneous operators" $
+      it "adds and multiplies in both action directions" $ do
+        (3 :: Int) +$ (4 :: Float) `shouldBe` 7
+        (4 :: Float) $+ (3 :: Int) `shouldBe` 7
+        (3 :: Int) *$ (4 :: Float) `shouldBe` 12
+        (4 :: Float) $* (3 :: Int) `shouldBe` 12
     describe "right numeric actions" $ do
       it "supports Sum acting on itself as a monoid action" $ do
         let actMn :: RActMn x s => x -> s -> x

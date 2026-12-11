@@ -7,7 +7,6 @@ spec :: Spec
 spec = do
   describe "multiplication digging operators" $ do
     it "multiplies directly and at shallow depths" $ do
-      (3 :: Int) *$ (4 :: Float) `shouldBe` 12
       (3 :: Int) *$. ([2, 4] :: [Float]) `shouldBe` [6, 12]
       (3 :: Int) *$.. ([[2], [], [4]] :: [[Float]])
         `shouldBe` [[6], [], [12]]
