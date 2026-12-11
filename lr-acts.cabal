@@ -34,6 +34,7 @@ library
       Data.Act.Act
       Data.Act.Cyclic
       Data.Act.Dig
+      Data.Act.Operators
       Data.Act.Torsor
       Data.Semidirect
       Data.Semidirect.Lazy

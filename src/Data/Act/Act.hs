@@ -54,7 +54,7 @@
 module Data.Act.Act
   (
   -- * Left actions
-  , LAct (..)
+    LAct (..)
   , (+$)
   , (*$)
   , LActSg
@@ -145,7 +145,7 @@ class LAct x s where
   {-# INLINE (<>$) #-}
   infixr 6 <>$
 
--- | Heterogeneous addition: '(+$)'.
+-- | Heterogeneous left addition: '(+$)'.
 --
 -- It uses the 'Sum' newtype to choose which 'LActy' instance to use.
 --
@@ -169,7 +169,7 @@ s +$ x = Sum s <>$ x
 ($+) :: RAct x (Sum s) => x -> s -> x
 x $+ s = x $<> Sum s
 
--- | Heterogeneous multiplication without digging: '(*$)'.
+-- | Heterogeneous left multiplication without digging: '(*$)'.
 --
 -- It uses the 'Product' newtype to choose which 'LActy' instance to use.
 --

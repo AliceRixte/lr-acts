@@ -9,6 +9,7 @@ import Data.Monoid
 import Data.Group
 import Data.Act
 import Data.Complex
+import qualified Data.Act.Operators as Operators
 
 newtype Days = Days Int
         deriving Show
@@ -30,6 +31,9 @@ spec = do
         (4 :: Float) $+ (3 :: Int) `shouldBe` 7
         (3 :: Int) *$ (4 :: Float) `shouldBe` 12
         (4 :: Float) $* (3 :: Int) `shouldBe` 12
+    it "reexports direct and digging operators for qualified imports" $ do
+      (3 :: Int) Operators.+$ (4 :: Float) `shouldBe` 7
+      ([2, 4] :: [Float]) Operators.&$+ (3 :: Int) `shouldBe` [5, 7]
     describe "right numeric actions" $ do
       it "supports Sum acting on itself as a monoid action" $ do
         let actMn :: RActMn x s => x -> s -> x
