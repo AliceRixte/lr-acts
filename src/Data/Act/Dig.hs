@@ -70,19 +70,33 @@ module Data.Act.Dig
   (
   -- * Operators
     (<>$&)
+    , ($<>&)
   , (<>$.)
+    , ($<>.)
   , (<>$..)
+    , ($<>..)
   , (<>$...)
+    , ($<>...)
   , (+$)
+    , ($+)
   , (+$&)
+    , ($+&)
   , (+$.)
+    , ($+.)
   , (+$..)
+    , ($+..)
   , (+$...)
+    , ($+...)
   , (*$)
+    , ($*)
   , (*$&)
+    , ($*&)
   , (*$.)
+    , ($*.)
   , (*$..)
+    , ($*..)
   , (*$...)
+    , ($*...)
   -- * Diggers
   , ActShallow
   , pattern ActShallow
@@ -202,6 +216,10 @@ pattern ActDeep s = ActDig @Indefinitely s
 (<>$&) :: LAct x (ActDeep s) => s -> x -> x
 (<>$&) s = (ActDeep s <>$)
 
+-- | Deep right action: '($<>&)'.
+($<>&) :: RAct x (ActDeep s) => x -> s -> x
+x $<>& s = x $<> ActDeep s
+
 -- | Shallow left action of depth 1: '(<>$.)'.
 --
 -- >>> ActSelf "Awesome " <>$. ["turtle", "fish"]
@@ -209,6 +227,10 @@ pattern ActDeep s = ActDig @Indefinitely s
 --
 (<>$.) :: LAct x (ActShallow s) => s -> x -> x
 (<>$.) s = (ActShallow s <>$)
+
+-- | Shallow right action of depth 1: '($<>.)'.
+($<>.) :: RAct x (ActShallow s) => x -> s -> x
+x $<>. s = x $<> ActShallow s
 
 -- | Shallow left action of depth 2: '(<>$..)'.
 --
@@ -218,6 +240,10 @@ pattern ActDeep s = ActDig @Indefinitely s
 (<>$..) :: LAct x (ActShallow (ActShallow s)) => s -> x -> x
 (<>$..) s = (ActShallow (ActShallow s) <>$)
 
+-- | Shallow right action of depth 2: '($<>..)'.
+($<>..) :: RAct x (ActShallow (ActShallow s)) => x -> s -> x
+x $<>.. s = x $<> ActShallow (ActShallow s)
+
 -- | Shallow left action of depth 3: '(<>$...)'.
 --
 -- >>> ActSelf "Awesome " <>$... ([["turtle"], ["fish"]], [["whale"]])
@@ -225,6 +251,10 @@ pattern ActDeep s = ActDig @Indefinitely s
 --
 (<>$...) :: LAct x (ActShallow (ActShallow (ActShallow s))) => s -> x -> x
 (<>$...) s = (ActShallow (ActShallow (ActShallow s)) <>$)
+
+-- | Shallow right action of depth 3: '($<>...)'.
+($<>...) :: RAct x (ActShallow (ActShallow (ActShallow s))) => x -> s -> x
+x $<>... s = x $<> ActShallow (ActShallow (ActShallow s))
 
 
 -- | Heterogeneous addition: '(+$)'.
@@ -242,6 +272,10 @@ pattern ActDeep s = ActDig @Indefinitely s
 (+$) :: LAct x (Sum s) => s -> x -> x
 s +$ x = Sum s <>$ x
 
+-- | Heterogeneous right addition: '($+)'.
+($+) :: RAct x (Sum s) => x -> s -> x
+x $+ s = x $<> Sum s
+
 -- | Heterogeneous addition with deep digging: '(+$&)'.
 --
 -- >>> (3 :: Int) +$& (3,(4,3,(4,5,6)),5)
@@ -250,6 +284,9 @@ s +$ x = Sum s <>$ x
 (+$&) :: LAct x (ActDeep (Sum s)) => s -> x -> x
 (+$&) s = (ActDeep (Sum s) <>$)
 
+-- | Heterogeneous right addition with deep digging: '($+&)'.
+($+&) :: RAct x (ActDeep (Sum s)) => x -> s -> x
+x $+& s = x $<> ActDeep (Sum s)
 
 -- | Heterogeneous addition of depth 1: '(+$.)'.
 --
@@ -271,6 +308,10 @@ s +$ x = Sum s <>$ x
 (+$.) :: LAct x (ActShallow (Sum s)) => s -> x -> x
 (+$.) s = (ActShallow (Sum s) <>$)
 
+-- | Heterogeneous right addition of depth 1: '($+.)'.
+($+.) :: RAct x (ActShallow (Sum s)) => x -> s -> x
+x $+. s = x $<> ActShallow (Sum s)
+
 -- | Heterogeneous addition of depth 2: '(+$..)'.
 --
 -- >>> (3 :: Int) +$.. ([[2],[4]] :: [[Float]])
@@ -278,6 +319,10 @@ s +$ x = Sum s <>$ x
 --
 (+$..) :: LAct x (ActShallow (ActShallow (Sum s))) => s -> x -> x
 (+$..) s = (ActShallow (ActShallow (Sum s)) <>$)
+
+-- | Heterogeneous right addition of depth 2: '($+..)'.
+($+..) :: RAct x (ActShallow (ActShallow (Sum s))) => x -> s -> x
+x $+.. s = x $<> ActShallow (ActShallow (Sum s))
 
 -- | Heterogeneous addition of depth 3: '(+$...)'.
 --
@@ -287,6 +332,10 @@ s +$ x = Sum s <>$ x
 (+$...) :: LAct x (ActShallow (ActShallow (ActShallow (Sum s)))) => s -> x -> x
 (+$...) s = (ActShallow (ActShallow (ActShallow (Sum s))) <>$)
 
+-- | Heterogeneous right addition of depth 3: '($+...)'.
+($+...) :: RAct x (ActShallow (ActShallow (ActShallow (Sum s)))) => x -> s -> x
+x $+... s = x $<> ActShallow (ActShallow (ActShallow (Sum s)))
+
 -- | Heterogeneous multiplication without digging: '(*$)'.
 --
 -- >>> (3 :: Int) *$ (4 :: Float)
@@ -294,6 +343,10 @@ s +$ x = Sum s <>$ x
 --
 (*$) :: LAct x (Product s) => s -> x -> x
 s *$ x = Product s <>$ x
+
+-- | Heterogeneous right multiplication: '($*)'.
+($*) :: RAct x (Product s) => x -> s -> x
+x $* s = x $<> Product s
 
 -- | Heterogeneous multiplication with deep digging: '(*$&)'.
 --
@@ -303,6 +356,10 @@ s *$ x = Product s <>$ x
 (*$&) :: LAct x (ActDeep (Product s)) => s -> x -> x
 (*$&) s = (ActDeep (Product s) <>$)
 
+-- | Heterogeneous right multiplication with deep digging: '($*&)'.
+($*&) :: RAct x (ActDeep (Product s)) => x -> s -> x
+x $*& s = x $<> ActDeep (Product s)
+
 -- | Heterogeneous multiplication of depth 1: '(*$.)'.
 --
 -- >>> (3 :: Int) *$. ([2,4] :: [Float])
@@ -310,6 +367,10 @@ s *$ x = Product s <>$ x
 --
 (*$.) :: LAct x (ActShallow (Product s)) => s -> x -> x
 (*$.) s = (ActShallow (Product s) <>$)
+
+-- | Heterogeneous right multiplication of depth 1: '($*.)'.
+($*.) :: RAct x (ActShallow (Product s)) => x -> s -> x
+x $*. s = x $<> ActShallow (Product s)
 
 -- | Heterogeneous multiplication of depth 2: '(*$..)'.
 --
@@ -319,6 +380,10 @@ s *$ x = Product s <>$ x
 (*$..) :: LAct x (ActShallow (ActShallow (Product s))) => s -> x -> x
 (*$..) s = (ActShallow (ActShallow (Product s)) <>$)
 
+-- | Heterogeneous right multiplication of depth 2: '($*..)'.
+($*..) :: RAct x (ActShallow (ActShallow (Product s))) => x -> s -> x
+x $*.. s = x $<> ActShallow (ActShallow (Product s))
+
 -- | Heterogeneous multiplication of depth 3: '(*$...)'.
 --
 -- >>> (3 :: Int) *$... ([[[2]], [[4]]] :: [[[Float]]])
@@ -327,6 +392,10 @@ s *$ x = Product s <>$ x
 (*$...) :: LAct x (ActShallow (ActShallow (ActShallow (Product s)))) => s -> x -> x
 (*$...) s = (ActShallow (ActShallow (ActShallow (Product s))) <>$)
 
+-- | Heterogeneous right multiplication of depth 3: '($*...)'.
+($*...) :: RAct x (ActShallow (ActShallow (ActShallow (Product s)))) => x -> s -> x
+x $*... s = x $<> ActShallow (ActShallow (ActShallow (Product s)))
+
 ------------------------------ Digging instances -------------------------------
 
 
@@ -334,10 +403,19 @@ instance LAct x s => LAct x (ActDig' 'Nothing s) where
   ActDig' s <>$ x = s <>$ x
   {-# INLINE (<>$) #-}
 
+instance RAct x s => RAct x (ActDig' 'Nothing s) where
+  x $<> ActDig' s = x $<> s
+  {-# INLINE ($<>) #-}
+
 instance {-# INCOHERENT #-}
   LAct x s => LAct x (ActDig d s) where
   ActDig s <>$ x = s <>$ x
   {-# INLINE (<>$) #-}
+
+instance {-# INCOHERENT #-}
+  RAct x s => RAct x (ActDig d s) where
+  x $<> ActDig s = x $<> s
+  {-# INLINE ($<>) #-}
 
 instance
   ( LAct x0 (ActDigMore d s)
@@ -349,10 +427,25 @@ instance
   {-# INLINE (<>$) #-}
 
 instance
+  ( RAct x0 (ActDigMore d s)
+  , RAct x1 (ActDigMore d s)
+  )
+  => RAct (Either x0 x1) (ActDig d s) where
+  Left  x0 $<> ActDig s = Left  $ x0 $<> ActDigMore @d s
+  Right x1 $<> ActDig s = Right $ x1 $<> ActDigMore @d s
+  {-# INLINE ($<>) #-}
+
+instance
   ( LAct x (ActDigMore d s))
   => LAct [x] (ActDig d s) where
   ActDig s <>$ x = map (ActDigMore @d s <>$) x
   {-# INLINE (<>$) #-}
+
+instance
+  ( RAct x (ActDigMore d s))
+  => RAct [x] (ActDig d s) where
+  x $<> ActDig s = map ($<> ActDigMore @d s) x
+  {-# INLINE ($<>) #-}
 
 instance
   ( LAct x0 (ActDigMore d s)
@@ -363,6 +456,15 @@ instance
   {-# INLINE (<>$) #-}
 
 instance
+  ( RAct x0 (ActDigMore d s)
+  , RAct x1 (ActDigMore d s)
+  )
+  => RAct (x0, x1) (ActDig d s) where
+  (x0, x1) $<> ActDig s =
+    (x0 $<> ActDigMore @d s, x1 $<> ActDigMore @d s)
+  {-# INLINE ($<>) #-}
+
+instance
   ( LAct x0 (ActDigMore d s)
   , LAct x1 (ActDigMore d s)
   , LAct x2 (ActDigMore d s)
@@ -370,3 +472,13 @@ instance
   => LAct (x0, x1, x2) (ActDig d s) where
   ActDig s <>$ (x0, x1, x2) = (ActDigMore @d s <>$ x0, ActDigMore @d s <>$ x1, ActDigMore @d s <>$ x2)
   {-# INLINE (<>$) #-}
+
+instance
+  ( RAct x0 (ActDigMore d s)
+  , RAct x1 (ActDigMore d s)
+  , RAct x2 (ActDigMore d s)
+  )
+  => RAct (x0, x1, x2) (ActDig d s) where
+  (x0, x1, x2) $<> ActDig s =
+    (x0 $<> ActDigMore @d s, x1 $<> ActDigMore @d s, x2 $<> ActDigMore @d s)
+  {-# INLINE ($<>) #-}
