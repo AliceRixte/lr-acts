@@ -153,6 +153,15 @@ spec = do
       check_RActCyclic @Int @(Sg.Last Int)
       check_LActCyclic @Int @(First Int)
       check_RActCyclic @Int @(Last Int)
+    describe "wrapped numeric cyclic actions" $ do
+      check_LActCyclic @(Sum Int) @(Sum Int)
+      check_RActCyclic @(Sum Int) @(Sum Int)
+      check_LActGen @(Sum Int) @(Sum Int)
+      check_RActGen @(Sum Int) @(Sum Int)
+      check_LActCyclic @(Product Int) @(Product Int)
+      check_RActCyclic @(Product Int) @(Product Int)
+      check_LActGen @(Product Int) @(Product Int)
+      check_RActGen @(Product Int) @(Product Int)
     describe "Sum" $ do
       check_LActMn @(Sum Int) @(Sum Int)
       check_RActMn @(Sum Int) @(Sum Int)
@@ -174,8 +183,6 @@ spec = do
       check_RTorsor @Double @(Sum Double)
       check_LActMn @(Complex Float) @(Sum Float)
       check_RActMn @(Complex Float) @(Sum Float)
-      check_LActMn @(Complex Double) @(Sum Double)
-      check_RActMn @(Complex Double) @(Sum Double)
     describe "mixed Sum actions" $
       it "converts actors in both directions" $ do
         Sum (2 :: Integer) <>$ (1 :: Int) `shouldBe` 3

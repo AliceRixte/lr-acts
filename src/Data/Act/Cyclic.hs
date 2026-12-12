@@ -227,7 +227,7 @@ class LAct x s => LActGen x s where
   default lgeneratorsList' :: LActCyclic x s => [x]
   lgeneratorsList' = [lorigin @s]
 
-  -- | Returns a point's associated genrator @u@ along with an action @s@ such
+  -- | Returns a point's associated generator @u@ along with an action @s@ such
   -- that @s <>$ u == x@.
   lshiftFromGen:: x -> (x,s)
   default lshiftFromGen :: LActCyclic x s => x -> (x,s)
@@ -527,6 +527,22 @@ instance (Coercible x s, Monoid s) => RActCyclic x (ActSelf' s) where
 
 -- Sum --
 
+instance (Eq x, Num x) => LActGen (Sum x) (Sum x)
+
+instance Num x => LActCyclic (Sum x) (Sum x) where
+  lorigin' = 0
+  {-# INLINE lorigin' #-}
+  lshift = id
+  {-# INLINE lshift #-}
+
+instance (Eq x, Num x) => RActGen (Sum x) (Sum x)
+
+instance Num x => RActCyclic (Sum x) (Sum x) where
+  rorigin' = 0
+  {-# INLINE rorigin' #-}
+  rshift = id
+  {-# INLINE rshift #-}
+
 instance (Eq x, Num x) => LActGen x (Sum x)
 
 instance Num x => LActCyclic x (Sum x) where
@@ -544,6 +560,22 @@ instance Num x => RActCyclic x (Sum x) where
   {-# INLINE rshift #-}
 
 -- Product --
+
+instance (Eq x, Num x) => LActGen (Product x) (Product x)
+
+instance Num x => LActCyclic (Product x) (Product x) where
+  lorigin' = 1
+  {-# INLINE lorigin' #-}
+  lshift = id
+  {-# INLINE lshift #-}
+
+instance (Eq x, Num x) => RActGen (Product x) (Product x)
+
+instance Num x => RActCyclic (Product x) (Product x) where
+  rorigin' = 1
+  {-# INLINE rorigin' #-}
+  rshift = id
+  {-# INLINE rshift #-}
 
 instance (Eq x, Num x) => LActGen x (Product x)
 

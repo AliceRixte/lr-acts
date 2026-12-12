@@ -3,10 +3,140 @@
 module Data.Act.Laws where
 
 import Data.Act
+import Data.Word (Word16)
+import Data.Bits ((.|.))
+
 import Test.Hspec
 import Test.Hspec.QuickCheck
 import Test.QuickCheck
 import Type.Reflection (Typeable, typeRep)
+
+data ActLaw =
+    ActSg         -- ^ [Left]  : @ (s <> t) <>$ x == s <>$ (t <>$ x) @
+                  --   [Right] : @ x $<> (s <> t) == (x $<> s) $<> t @
+  | ActMn         -- ^ [Left]  : @ mempty <>$ x == x @
+                  --   [Right] : @ x $<> mempty == x @
+  | ActDistrib    -- ^ [Left]  : @ s <>$ (x <> y) == (s <>$ x) <> (s <>$ y) @
+                  --   [Right] : @ (x <> y) $<> s == (x $<> s) <> (y $<> s) @
+  | ActNeutral    -- ^ [Left]  : @ s <>$ mempty == mempty @
+                  --   [Right] : @ mempty $<> s == mempty @
+  | Torsor        -- ^ [Left]  : @ ldiff y x <>$ x == y @ and
+                  --              @ ldiff (g <>$ x) x == g @
+                  --   [Right] : @ x $<> rdiff y x == y @ and
+                  --              @ rdiff (x $<> g) x == g @
+  | ActCyclic     -- ^ [Left]  : @ lshift x <>$ lorigin == x @
+                  --   [Right] : @ rorigin $<> rshift x == x @
+  | ActGen        -- ^ [Left]  : @ snd (lshiftFromGen x) <>$ fst (lshiftFromGen x) == x @
+                  --   [Right] : @ fst (rshiftFromGen x) $<> snd (rshiftFromGen x) == x @
+  | FstShiftIsGen -- ^ [Left]  : @ lgenerators (fst (lshiftFromGen x)) == True @
+                  --   [Right] : @ rgenerators (fst (rshiftFromGen x)) == True @
+  | GenListIsGen  -- ^ [Left]  : @ lgenerators x == (x `elem` lgeneratorsList) @
+                  --   [Right] : @ rgenerators x == (x `elem` rgeneratorsList) @
+  deriving (Enum, Bounded)
+
+
+-- | A set of action laws.
+--
+-- Use the monoide instance for union.
+newtype ActLawSet = ActLawSet Word16
+
+instance Semigroup ActLawSet where
+  ActLawSet a <> ActLawSet b = ActLawSet (a .|. b)
+
+instance Monoid ActLawSet where
+  mempty = ActLawSet 0
+
+fromLaw :: ActLaw -> ActLawSet
+fromLaw = ActLawSet . fromIntegral . fromEnum
+
+fromLaws :: [ActLaw] -> ActLawSet
+fromLaws = foldMap fromLaw
+
+data LawInfo = LawInfo
+  { lawEquation :: String
+  , lawName :: String
+  }
+
+instance Show LawInfo where
+  show (LawInfo eq name) = name ++ " : " ++ eq
+
+-- | Returns the name and equation of a left or right action law.
+getLawInfo :: Either ActLaw ActLaw -> LawInfo
+getLawInfo (Left ActSg) = LawInfo
+  { lawEquation = "(s <> t) <>$ x == s <>$ (t <>$ x)"
+  , lawName = "LActSg"
+  }
+getLawInfo (Right ActSg) = LawInfo
+  { lawEquation = "x $<> (s <> t) == (x $<> s) $<> t"
+  , lawName = "RActSg"
+  }
+getLawInfo (Left ActMn) = LawInfo
+  { lawEquation = "mempty <>$ x == x"
+  , lawName = "LActMn"
+  }
+getLawInfo (Right ActMn) = LawInfo
+  { lawEquation = "x $<> mempty == x"
+  , lawName = "RActMn"
+  }
+getLawInfo (Left ActDistrib) = LawInfo
+  { lawEquation = "s <>$ (x <> y) == (s <>$ x) <> (s <>$ y)"
+  , lawName = "LActDistrib"
+  }
+getLawInfo (Right ActDistrib) = LawInfo
+  { lawEquation = "(x <> y) $<> s == (x $<> s) <> (y $<> s)"
+  , lawName = "RActDistrib"
+  }
+getLawInfo (Left ActNeutral) = LawInfo
+  { lawEquation = "s <>$ mempty == mempty"
+  , lawName = "LActNeutral"
+  }
+getLawInfo (Right ActNeutral) = LawInfo
+  { lawEquation = "mempty $<> s == mempty"
+  , lawName = "RActNeutral"
+  }
+getLawInfo (Left Torsor) = LawInfo
+  { lawEquation = "ldiff y x <>$ x == y and ldiff (g <>$ x) x == g"
+  , lawName = "LTorsor"
+  }
+getLawInfo (Right Torsor) = LawInfo
+  { lawEquation = "x $<> rdiff y x == y and rdiff (x $<> g) x == g"
+  , lawName = "RTorsor"
+  }
+getLawInfo (Left ActCyclic) = LawInfo
+  { lawEquation = "lshift x <>$ lorigin == x"
+  , lawName = "LActCyclic"
+  }
+getLawInfo (Right ActCyclic) = LawInfo
+  { lawEquation = "rorigin $<> rshift x == x"
+  , lawName = "RActCyclic"
+  }
+getLawInfo (Left ActGen) = LawInfo
+  { lawEquation = "snd (lshiftFromGen x) <>$ fst (lshiftFromGen x) == x"
+  , lawName = "LActGen"
+  }
+getLawInfo (Right ActGen) = LawInfo
+  { lawEquation = "fst (rshiftFromGen x) $<> snd (rshiftFromGen x) == x"
+  , lawName = "RActGen"
+  }
+getLawInfo (Left FstShiftIsGen) = LawInfo
+  { lawEquation = "lgenerators (fst (lshiftFromGen x)) == True"
+  , lawName = "LFstShiftIsGen"
+  }
+getLawInfo (Right FstShiftIsGen) = LawInfo
+  { lawEquation = "rgenerators (fst (rshiftFromGen x)) == True"
+  , lawName = "RFstShiftIsGen"
+  }
+getLawInfo (Left GenListIsGen) = LawInfo
+  { lawEquation = "lgenerators x == (x `elem` lgeneratorsList)"
+  , lawName = "LGenListIsGen"
+  }
+getLawInfo (Right GenListIsGen) = LawInfo
+  { lawEquation = "rgenerators x == (x `elem` rgeneratorsList)"
+  , lawName = "RGenListIsGen"
+  }
+
+lawToPropStr :: Either ActLaw ActLaw -> String
+lawToPropStr = show . getLawInfo
 
 showActeeActor :: forall x s. (Typeable x, Typeable s) => String
 showActeeActor =
@@ -29,7 +159,7 @@ check_LActSg :: forall x s.
   => Spec
 check_LActSg =
   describe ("Left semigroup action, " ++ showActeeActor @x @s) $ do
-    prop "LActSg : s <>$ ( t <>$ x) == (s <> t) <>$ x"  (prop_LActSg @x @s)
+    prop (lawToPropStr (Left ActSg)) (prop_LActSg @x @s)
 
 
 -- | Check that @mempty <>$ x == x@.
@@ -46,8 +176,8 @@ check_LActMn :: forall x s.
   => Spec
 check_LActMn =
   describe ("Left monoid action, " ++ showActeeActor @x @s) $ do
-    prop "LActSg : s <>$ ( t <>$ x) == (s <> t) <>$ x"  (prop_LActSg @x @s)
-    prop "LActMn : mempty <>$ x == x"  (prop_LActMn @x @s)
+    prop (lawToPropStr (Left ActSg)) (prop_LActSg @x @s)
+    prop (lawToPropStr (Left ActMn)) (prop_LActMn @x @s)
 
 -- | Check that the group @s@ acts on @x@ from the left.
 --
@@ -59,8 +189,8 @@ check_LActGp :: forall x s.
   => Spec
 check_LActGp =
   describe ("Left group action, " ++ showActeeActor @x @s) $ do
-    prop "LActSg : s <>$ ( t <>$ x) == (s <> t) <>$ x" (prop_LActSg @x @s)
-    prop "LActMn : mempty <>$ x == x" (prop_LActMn @x @s)
+    prop (lawToPropStr (Left ActSg)) (prop_LActSg @x @s)
+    prop (lawToPropStr (Left ActMn)) (prop_LActMn @x @s)
 
 -- | Check that @s <>$ (x <> y) == (s <>$ x) <> (s <>$ y)@.
 prop_LActDistrib :: forall x s. (LActDistrib x s, Eq x) => s -> x -> x -> Bool
@@ -76,8 +206,7 @@ check_LActDistrib :: forall x s.
   => Spec
 check_LActDistrib =
   describe ("Left distributive action, " ++ showActeeActor @x @s) $ do
-    prop  "LActDistrib : s <>$ (x <> y) == (s <>$ x) <> (s <>$ y)"
-          (prop_LActDistrib @x @s)
+    prop (lawToPropStr (Left ActDistrib)) (prop_LActDistrib @x @s)
 
 -- | Check that @s <>$ mempty == mempty@.
 prop_LActNeutral :: forall x s. (LActNeutral x s, Eq x) => s -> Bool
@@ -93,7 +222,7 @@ check_LActNeutral :: forall x s.
   => Spec
 check_LActNeutral =
   describe ("Left neutral-preserving action, " ++ showActeeActor @x @s) $ do
-    prop "LActNeutral : s <>$ mempty == mempty" (prop_LActNeutral @x @s)
+    prop (lawToPropStr (Left ActNeutral)) (prop_LActNeutral @x @s)
 
 -- | Check that @s@ acts on @x@ from the left by semigroup morphisms.
 --
@@ -105,9 +234,8 @@ check_LActSgMorph :: forall x s.
   => Spec
 check_LActSgMorph =
   describe ("Left action by semigroup morphisms, " ++ showActeeActor @x @s) $ do
-    prop "LActSg : s <>$ ( t <>$ x) == (s <> t) <>$ x" (prop_LActSg @x @s)
-    prop  "LActDistrib : s <>$ (x <> y) == (s <>$ x) <> (s <>$ y)"
-          (prop_LActDistrib @x @s)
+    prop (lawToPropStr (Left ActSg)) (prop_LActSg @x @s)
+    prop (lawToPropStr (Left ActDistrib)) (prop_LActDistrib @x @s)
 
 -- | Check that @s@ acts on @x@ from the left by monoid morphisms.
 --
@@ -119,11 +247,10 @@ check_LActMnMorph :: forall x s.
   => Spec
 check_LActMnMorph =
   describe ("Left action by monoid morphisms, " ++ showActeeActor @x @s) $ do
-    prop "LActSg : s <>$ ( t <>$ x) == (s <> t) <>$ x" (prop_LActSg @x @s)
-    prop "LActMn : mempty <>$ x == x" (prop_LActMn @x @s)
-    prop "LActDistrib : s <>$ (x <> y) == (s <>$ x) <> (s <>$ y)"
-         (prop_LActDistrib @x @s)
-    prop "LActNeutral : s <>$ mempty == mempty" (prop_LActNeutral @x @s)
+    prop (lawToPropStr (Left ActSg)) (prop_LActSg @x @s)
+    prop (lawToPropStr (Left ActMn)) (prop_LActMn @x @s)
+    prop (lawToPropStr (Left ActDistrib)) (prop_LActDistrib @x @s)
+    prop (lawToPropStr (Left ActNeutral)) (prop_LActNeutral @x @s)
 
 -- | Check that @x $<> (s <> t) == (x $<> s) $<> t@.
 prop_RActSg :: forall x s. (RActSg x s, Eq x) => x -> s -> s -> Bool
@@ -139,7 +266,7 @@ check_RActSg :: forall x s.
   => Spec
 check_RActSg =
   describe ("Right semigroup action, " ++ showActeeActor @x @s) $ do
-    prop "RActSg : x $<> (s <> t) == (x $<> s) $<> t" (prop_RActSg @x @s)
+    prop (lawToPropStr (Right ActSg)) (prop_RActSg @x @s)
 
 -- | Check that @x $<> mempty == x@.
 prop_RActMn :: forall x s. (RActMn x s, Eq x) => x -> Bool
@@ -155,8 +282,8 @@ check_RActMn :: forall x s.
   => Spec
 check_RActMn =
   describe ("Right monoid action, " ++ showActeeActor @x @s) $ do
-    prop "RActSg : x $<> (s <> t) == (x $<> s) $<> t" (prop_RActSg @x @s)
-    prop "RActMn : x $<> mempty == x" (prop_RActMn @x @s)
+    prop (lawToPropStr (Right ActSg)) (prop_RActSg @x @s)
+    prop (lawToPropStr (Right ActMn)) (prop_RActMn @x @s)
 
 -- | Check that the group @s@ acts on @x@ from the right.
 --
@@ -168,8 +295,8 @@ check_RActGp :: forall x s.
   => Spec
 check_RActGp =
   describe ("Right group action, " ++ showActeeActor @x @s) $ do
-    prop "RActSg : x $<> (s <> t) == (x $<> s) $<> t" (prop_RActSg @x @s)
-    prop "RActMn : x $<> mempty == x" (prop_RActMn @x @s)
+    prop (lawToPropStr (Right ActSg)) (prop_RActSg @x @s)
+    prop (lawToPropStr (Right ActMn)) (prop_RActMn @x @s)
 
 -- | Check that @(x <> y) $<> s == (x $<> s) <> (y $<> s)@.
 prop_RActDistrib :: forall x s. (RActDistrib x s, Eq x) => x -> x -> s -> Bool
@@ -185,8 +312,7 @@ check_RActDistrib :: forall x s.
   => Spec
 check_RActDistrib =
   describe ("Right distributive action, " ++ showActeeActor @x @s) $ do
-    prop "RActDistrib : (x <> y) $<> s == (x $<> s) <> (y $<> s)"
-         (prop_RActDistrib @x @s)
+    prop (lawToPropStr (Right ActDistrib)) (prop_RActDistrib @x @s)
 
 -- | Check that @mempty $<> s == mempty@.
 prop_RActNeutral :: forall x s. (RActNeutral x s, Eq x) => s -> Bool
@@ -202,7 +328,7 @@ check_RActNeutral :: forall x s.
   => Spec
 check_RActNeutral =
   describe ("Right neutral-preserving action, " ++ showActeeActor @x @s) $ do
-    prop "RActNeutral : mempty $<> s == mempty" (prop_RActNeutral @x @s)
+    prop (lawToPropStr (Right ActNeutral)) (prop_RActNeutral @x @s)
 
 -- | Check that @s@ acts on @x@ from the right by semigroup morphisms.
 --
@@ -215,9 +341,8 @@ check_RActSgMorph :: forall x s.
 check_RActSgMorph =
   describe ("Right action by semigroup morphisms, "
             ++ showActeeActor @x @s) $ do
-    prop "RActSg : x $<> (s <> t) == (x $<> s) $<> t" (prop_RActSg @x @s)
-    prop "RActDistrib : (x <> y) $<> s == (x $<> s) <> (y $<> s)"
-         (prop_RActDistrib @x @s)
+    prop (lawToPropStr (Right ActSg)) (prop_RActSg @x @s)
+    prop (lawToPropStr (Right ActDistrib)) (prop_RActDistrib @x @s)
 
 -- | Check that @s@ acts on @x@ from the right by monoid morphisms.
 --
@@ -229,11 +354,10 @@ check_RActMnMorph :: forall x s.
   => Spec
 check_RActMnMorph =
   describe ("Right action by monoid morphisms, " ++ showActeeActor @x @s) $ do
-    prop "RActSg : x $<> (s <> t) == (x $<> s) $<> t" (prop_RActSg @x @s)
-    prop "RActMn : x $<> mempty == x" (prop_RActMn @x @s)
-    prop "RActDistrib : (x <> y) $<> s == (x $<> s) <> (y $<> s)"
-         (prop_RActDistrib @x @s)
-    prop "RActNeutral : mempty $<> s == mempty" (prop_RActNeutral @x @s)
+    prop (lawToPropStr (Right ActSg)) (prop_RActSg @x @s)
+    prop (lawToPropStr (Right ActMn)) (prop_RActMn @x @s)
+    prop (lawToPropStr (Right ActDistrib)) (prop_RActDistrib @x @s)
+    prop (lawToPropStr (Right ActNeutral)) (prop_RActNeutral @x @s)
 
 -- | Check that @lshift x <>$ lorigin == x@.
 prop_LActCyclic :: forall x s. (LActCyclic x s, Eq x) => x -> Bool
@@ -248,7 +372,7 @@ check_LActCyclic :: forall x s.
   => Spec
 check_LActCyclic =
   describe ("Left cyclic action, " ++ showActeeActor @x @s) $ do
-    prop "LActCyclic : lshift x <>$ lorigin == x" (prop_LActCyclic @x @s)
+    prop (lawToPropStr (Left ActCyclic)) (prop_LActCyclic @x @s)
 
 -- | Check that @snd (lshiftFromGen x) <>$ fst (lshiftFromGen x) == x@.
 prop_LActGen1 :: forall x s. (LActGen x s, Eq x) => x -> Bool
@@ -276,12 +400,9 @@ check_LActGen :: forall x s.
 check_LActGen =
   describe ("The action is generated by lgenerators, "
             ++ showActeeActor @x @s) $ do
-    prop "LActGen : snd (lshiftFromGen x) <>$ fst (lshiftFromGen x) == x"
-         (prop_LActGen1 @x @s)
-    prop "LActGen : lgenerators (fst (lshiftFromGen x)) == True"
-         (prop_LActGen2 @x @s)
-    prop "LActGen : lgenerators x == (x `elem` lgeneratorsList)"
-         (prop_LActGen3 @x @s)
+    prop (lawToPropStr (Left ActGen)) (prop_LActGen1 @x @s)
+    prop (lawToPropStr (Left FstShiftIsGen)) (prop_LActGen2 @x @s)
+    prop (lawToPropStr (Left GenListIsGen)) (prop_LActGen3 @x @s)
 
 -- | Check that @rorigin $<> rshift x == x@.
 prop_RActCyclic :: forall x s. (RActCyclic x s, Eq x) => x -> Bool
@@ -296,7 +417,7 @@ check_RActCyclic :: forall x s.
   => Spec
 check_RActCyclic =
   describe ("Right cyclic action, " ++ showActeeActor @x @s) $ do
-    prop "RActCyclic : rorigin $<> rshift x == x" (prop_RActCyclic @x @s)
+    prop (lawToPropStr (Right ActCyclic)) (prop_RActCyclic @x @s)
 
 -- | Check that @fst (rshiftFromGen x) $<> snd (rshiftFromGen x) == x@.
 prop_RActGen1 :: forall x s. (RActGen x s, Eq x) => x -> Bool
@@ -324,12 +445,9 @@ check_RActGen :: forall x s.
 check_RActGen =
   describe ("The action is generated by rgenerators, "
             ++ showActeeActor @x @s) $ do
-    prop "RActGen : fst (rshiftFromGen x) $<> snd (rshiftFromGen x) == x"
-         (prop_RActGen1 @x @s)
-    prop "RActGen : rgenerators (fst (rshiftFromGen x)) == True"
-         (prop_RActGen2 @x @s)
-    prop "RActGen : rgenerators x == (x `elem` rgeneratorsList)"
-         (prop_RActGen3 @x @s)
+    prop (lawToPropStr (Right ActGen)) (prop_RActGen1 @x @s)
+    prop (lawToPropStr (Right FstShiftIsGen)) (prop_RActGen2 @x @s)
+    prop (lawToPropStr (Right GenListIsGen)) (prop_RActGen3 @x @s)
 
 -- | Check that @ldiff y x <>$ x == y@ and @ldiff (g <>$ x) x == g@.
 prop_LTorsor :: forall x g.
@@ -355,10 +473,9 @@ check_LTorsor :: forall x g.
   => Spec
 check_LTorsor =
   describe ("Left torsor, " ++ showActeeActor @x @g) $ do
-    prop "LActSg : s <>$ ( t <>$ x) == (s <> t) <>$ x" (prop_LActSg @x @g)
-    prop "LActMn : mempty <>$ x == x" (prop_LActMn @x @g)
-    prop "LTorsor : ldiff y x <>$ x == y" (prop_LTorsor1 @x @g)
-    prop "LTorsor : ldiff (g <>$ x) x == g" (prop_LTorsor2 @x @g)
+    prop (lawToPropStr (Left ActSg)) (prop_LActSg @x @g)
+    prop (lawToPropStr (Left ActMn)) (prop_LActMn @x @g)
+    prop (lawToPropStr (Left Torsor)) (prop_LTorsor @x @g)
 
 -- | Check that @g@ acts on @x@ from the left by monoid morphisms as a torsor.
 --
@@ -371,13 +488,11 @@ check_LActMnMorph_and_LTorsor :: forall x g.
 check_LActMnMorph_and_LTorsor =
   describe ("Left action by monoid morphisms and left torsor, "
             ++ showActeeActor @x @g) $ do
-    prop "LActSg : s <>$ ( t <>$ x) == (s <> t) <>$ x" (prop_LActSg @x @g)
-    prop "LActMn : mempty <>$ x == x" (prop_LActMn @x @g)
-    prop "LActDistrib : s <>$ (x <> y) == (s <>$ x) <> (s <>$ y)"
-         (prop_LActDistrib @x @g)
-    prop "LActNeutral : s <>$ mempty == mempty" (prop_LActNeutral @x @g)
-    prop "LTorsor : ldiff y x <>$ x == y" (prop_LTorsor1 @x @g)
-    prop "LTorsor : ldiff (g <>$ x) x == g" (prop_LTorsor2 @x @g)
+    prop (lawToPropStr (Left ActSg)) (prop_LActSg @x @g)
+    prop (lawToPropStr (Left ActMn)) (prop_LActMn @x @g)
+    prop (lawToPropStr (Left ActDistrib)) (prop_LActDistrib @x @g)
+    prop (lawToPropStr (Left ActNeutral)) (prop_LActNeutral @x @g)
+    prop (lawToPropStr (Left Torsor)) (prop_LTorsor @x @g)
 
 -- | Check that @x $<> rdiff y x == y@ and @rdiff (x $<> g) x == g@.
 prop_RTorsor :: forall x g.
@@ -403,10 +518,9 @@ check_RTorsor :: forall x g.
   => Spec
 check_RTorsor =
   describe ("Right torsor, " ++ showActeeActor @x @g) $ do
-    prop "RActSg : x $<> (s <> t) == (x $<> s) $<> t" (prop_RActSg @x @g)
-    prop "RActMn : x $<> mempty == x" (prop_RActMn @x @g)
-    prop "RTorsor : x $<> rdiff y x == y" (prop_RTorsor1 @x @g)
-    prop "RTorsor : rdiff (x $<> g) x == g" (prop_RTorsor2 @x @g)
+    prop (lawToPropStr (Right ActSg)) (prop_RActSg @x @g)
+    prop (lawToPropStr (Right ActMn)) (prop_RActMn @x @g)
+    prop (lawToPropStr (Right Torsor)) (prop_RTorsor @x @g)
 
 -- | Check that @g@ acts on @x@ from the right by monoid morphisms as a torsor.
 --
@@ -419,10 +533,8 @@ check_RActMnMorph_and_RTorsor :: forall x g.
 check_RActMnMorph_and_RTorsor =
   describe ("Right action by monoid morphisms and right torsor, "
             ++ showActeeActor @x @g) $ do
-    prop "RActSg : x $<> (s <> t) == (x $<> s) $<> t" (prop_RActSg @x @g)
-    prop "RActMn : x $<> mempty == x" (prop_RActMn @x @g)
-    prop "RActDistrib : (x <> y) $<> s == (x $<> s) <> (y $<> s)"
-         (prop_RActDistrib @x @g)
-    prop "RActNeutral : mempty $<> s == mempty" (prop_RActNeutral @x @g)
-    prop "RTorsor : x $<> rdiff y x == y" (prop_RTorsor1 @x @g)
-    prop "RTorsor : rdiff (x $<> g) x == g" (prop_RTorsor2 @x @g)
+    prop (lawToPropStr (Right ActSg)) (prop_RActSg @x @g)
+    prop (lawToPropStr (Right ActMn)) (prop_RActMn @x @g)
+    prop (lawToPropStr (Right ActDistrib)) (prop_RActDistrib @x @g)
+    prop (lawToPropStr (Right ActNeutral)) (prop_RActNeutral @x @g)
+    prop (lawToPropStr (Right Torsor)) (prop_RTorsor @x @g)
