@@ -1,0 +1,35 @@
+cabal-version: 2.2
+
+-- This file has been generated from package.yaml by hpack version 0.39.6.
+--
+-- see: https://github.com/sol/hpack
+
+name:           lr-acts-linear
+version:        0.1.0.0
+synopsis:       Linear algebra actions for lr-acts
+category:       Algebra, Math, Data
+homepage:       https://github.com/AliceRixte/lr-acts#readme
+bug-reports:    https://github.com/AliceRixte/lr-acts/issues
+author:         Alice Rixte
+maintainer:     alice.rixte@u-bordeaux.fr
+copyright:      (c) Alice Rixte 2025
+license:        BSD-3-Clause
+license-file:   LICENSE
+build-type:     Simple
+tested-with:
+    GHC == 9.10.3 || == 9.12.4 || == 9.14.2
+
+source-repository head
+  type: git
+  location: https://github.com/AliceRixte/lr-acts
+
+library
+  other-modules:
+      Paths_lr_acts_linear
+  autogen-modules:
+      Paths_lr_acts_linear
+  ghc-options: -Wall
+  build-depends:
+      base >=4.18 && <5
+    , lr-acts
+  default-language: GHC2024

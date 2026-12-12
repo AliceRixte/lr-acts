@@ -1,0 +1,25 @@
+name:                 lr-acts-linear
+version:              1.0
+github:               "AliceRixte/lr-acts"
+license:              BSD-3-Clause
+author:               Alice Rixte
+maintainer:           "alice.rixte@u-bordeaux.fr"
+copyright:            "(c) Alice Rixte 2025"
+category:             Algebra, Math, Data
+synopsis:             Linear algebra actions for lr-acts
+
+dependencies:
+  - base >= 4.18 && < 5
+  - lr-acts
+
+language: GHC2024
+
+ghc-options:
+  - -Wall
+
+tested-with:
+  GHC == 9.10.3
+   || == 9.12.4
+   || == 9.14.2
+
+library: {}

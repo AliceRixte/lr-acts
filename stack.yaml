@@ -1,7 +1,8 @@
 resolver: lts-24.18
 
 packages:
-  - .
+  - lr-acts
+  - lr-acts-linear
 
 extra-deps:
   - QuickCheck-2.17.1.0

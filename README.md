@@ -2,6 +2,10 @@
 
 [![Haskell](https://img.shields.io/badge/language-Haskell-orange.svg)](https://haskell.org) [![BSD3 License](https://img.shields.io/badge/license-BSD3-blue.svg)](https://github.com/AliceRixte/lr-acts/LICENSE) [![Hackage](https://img.shields.io/hackage/v/lr-acts.svg)](https://hackage.haskell.org/package/lr-acts) [![Nightly](https://www.stackage.org/package/lr-acts/badge/nightly)](https://www.stackage.org/nightly/package/lr-acts) [![LTS](https://www.stackage.org/package/lr-acts/badge/lts)](https://www.stackage.org/lts/package/lr-acts)
 
+This repository contains `lr-acts` and an initially empty `lr-acts-linear`
+package for future matrix and vector actions. Run `cabal build all` and
+`cabal test all` from the repository root to build and test the packages.
+
 ## Features
 
 * Left and right actions of

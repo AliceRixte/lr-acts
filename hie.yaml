@@ -1,8 +1,8 @@
 cradle:
   stack:
-    - path: "./src"
+    - path: "./lr-acts/src"
       component: "lr-acts:lib"
-    - path: "./test"
+    - path: "./lr-acts/test"
       component: "lr-acts:test:lr-acts-test"
-    - path: "./benchmark"
+    - path: "./lr-acts/benchmark"
       component: "lr-acts:bench:lr-acts-bench"
