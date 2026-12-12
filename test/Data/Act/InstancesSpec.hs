@@ -95,8 +95,6 @@ spec = do
     describe "unit actor" $ do
       check_LActMnMorph @(Sum Int) @()
       check_RActMnMorph @(Sum Int) @()
-      check_LActCyclic @Int @()
-      check_RActCyclic @Int @()
     describe "unit actee" $ do
       check_LActMnMorph @() @(Sum Int)
       check_RActMnMorph @() @(Sum Int)

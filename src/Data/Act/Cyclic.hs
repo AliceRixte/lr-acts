@@ -443,25 +443,6 @@ instance (Fractional a, KnownNat n, KnownNat m)
 
 ---------------------------------- Instances -----------------------------------
 
--- Unit --
-
-instance (Default x, Eq x) => LActGen x ()
-
-instance Default x => LActCyclic x () where
-  lorigin' = def
-  {-# INLINE lorigin' #-}
-  lshift _ = ()
-  {-# INLINE lshift #-}
-
-instance (Default x, Eq x) => RActGen x ()
-
-instance Default x => RActCyclic x () where
-  rorigin' = def
-  {-# INLINE rorigin' #-}
-  rshift _ = ()
-  {-# INLINE rshift #-}
-
-
 -- Identity --
 
 instance LActGen x s => LActGen (Identity x) (Identity s) where
