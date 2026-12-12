@@ -5,7 +5,7 @@ cabal-version: 2.2
 -- see: https://github.com/sol/hpack
 
 name:           lr-acts
-version:        0.2
+version:        1.0
 synopsis:       Left and right actions, semidirect products and torsors
 description:    Please see the README on GitHub at <https://github.com/AliceRixte/lr-acts/blob/main/README.md>
 category:       Algebra, Math, Data
@@ -18,7 +18,7 @@ license:        BSD-3-Clause
 license-file:   LICENSE
 build-type:     Simple
 tested-with:
-    GHC == 9.8.2 || == 9.10.2 || == 9.10.3
+    GHC == 9.10.3 || == 9.12.4 || == 9.14.2
 extra-source-files:
     README.md
 extra-doc-files:

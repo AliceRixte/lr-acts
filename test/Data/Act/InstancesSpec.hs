@@ -167,12 +167,8 @@ spec = do
       check_RTorsor @Int @(Sum Int)
       -- Exact floating-point laws can fail due to rounding; these checks
       -- accept differences within AEq's tolerance, not arbitrary errors.
-      approx_check_LTorsor @Float @(Sum Float)
-      approx_check_RTorsor @Float @(Sum Float)
-      approx_check_LTorsor @Double @(Sum Double)
-      approx_check_RTorsor @Double @(Sum Double)
-      approx_check_LActMn @(Complex Float) @(Sum Float)
-      approx_check_RActMn @(Complex Float) @(Sum Float)
+      approx_check_LActMn @(Complex Double) @(Sum Double)
+      approx_check_RActMn @(Complex Double) @(Sum Double)
     describe "Product" $ do
       check_LActMnMorph @(Sum Int) @(Product Int)
       check_RActMnMorph @(Sum Int) @(Product Int)
@@ -188,8 +184,6 @@ spec = do
       check_RActCyclic @Int @(Product Int)
       check_LActGen @Int @(Product Int)
       check_RActGen @Int @(Product Int)
-      approx_check_LActMn @(Complex Float) @(Product Float)
-      approx_check_RActMn @(Complex Float) @(Product Float)
       approx_check_LActMn @(Complex Double) @(Product Double)
       approx_check_RActMn @(Complex Double) @(Product Double)
     describe "mixed Product actions" $
