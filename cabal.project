@@ -1,0 +1,6 @@
+with-compiler: ghc
+
+packages: .
+tests: True
+-- benchmarks: True
+-- Dependency resolution fails between criterion and QuickCheck >= 2.17

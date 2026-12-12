@@ -186,7 +186,7 @@ pattern ActDig s = ActDig' s
 
 -- | Pretend t'ActShallow' is a newtype.
 pattern ActShallow :: s -> ActShallow s
-pattern ActShallow s = ActDig' @(Just Once) s
+pattern ActShallow s = ActDig' s
 
 {-# COMPLETE ActShallow #-}
 
@@ -198,7 +198,7 @@ pattern ActDigMore s = ActDig' s
 
 -- | Pretend t'ActDeep' is a newtype.
 pattern ActDeep :: s -> ActDeep s
-pattern ActDeep s = ActDig @Indefinitely s
+pattern ActDeep s = ActDig s
 
 {-# COMPLETE ActDeep #-}
 
