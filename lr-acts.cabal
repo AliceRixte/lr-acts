@@ -1,6 +1,6 @@
 cabal-version: 2.2
 
--- This file has been generated from package.yaml by hpack version 0.38.1.
+-- This file has been generated from package.yaml by hpack version 0.39.6.
 --
 -- see: https://github.com/sol/hpack
 
@@ -76,6 +76,7 @@ test-suite lr-acts-test
     , data-default >=0.7 && <0.9
     , groups ==0.5.*
     , hspec >=2.11
+    , ieee754 ==0.8.*
     , lr-acts
   default-language: GHC2024
 

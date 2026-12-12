@@ -948,7 +948,7 @@ instance RealFloat x => LActMn (Complex x) (Product x)
 
 -- | Monoid action
 instance RealFloat x => RAct (Complex x) (Product x) where
-  x $<> Product s = x * (s :+ 0)
+  x $<> Product s = fmap (s *) x
   {-# INLINE ($<>) #-}
 
 instance RealFloat x => RActSg (Complex x) (Product x)

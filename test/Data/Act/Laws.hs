@@ -1,15 +1,26 @@
 {-# LANGUAGE AllowAmbiguousTypes #-}
+{-# OPTIONS_GHC -Wno-orphans #-}
 
 module Data.Act.Laws where
 
 import Data.Act
+import Data.AEq (AEq (..))
+import Data.Monoid (Product (..), Sum (..))
 import Data.Word (Word16)
 import Data.Bits ((.|.))
 
 import Test.Hspec
 import Test.Hspec.QuickCheck
-import Test.QuickCheck
+import Test.QuickCheck hiding ((===))
 import Type.Reflection (Typeable, typeRep)
+
+instance AEq a => AEq (Sum a) where
+  Sum x === Sum y = x === y
+  Sum x ~== Sum y = x ~== y
+
+instance AEq a => AEq (Product a) where
+  Product x === Product y = x === y
+  Product x ~== Product y = x ~== y
 
 data ActLaw =
     ActSg         -- ^ [Left]  : @ (s <> t) <>$ x == s <>$ (t <>$ x) @
@@ -145,9 +156,16 @@ showActeeActor =
   ++ ", Actor : "
   ++ show (typeRep @s)
 
+prop_LActSgWith :: forall x s. LActSg x s
+  => (x -> x -> Bool) -> s -> s -> x -> Bool
+prop_LActSgWith eq s t x = eq (s <>$ (t <>$ x)) ((s <> t) <>$ x)
+
 -- | Check that @s <>$ ( t <>$ x) == (s <> t) <>$ x@.
 prop_LActSg :: forall x s. (LActSg x s, Eq x) => s -> s -> x -> Bool
-prop_LActSg s t x = s <>$ ( t <>$ x) == (s <> t) <>$ x
+prop_LActSg = prop_LActSgWith @x @s (==)
+
+approx_prop_LActSg :: forall x s. (LActSg x s, AEq x) => s -> s -> x -> Bool
+approx_prop_LActSg = prop_LActSgWith @x @s (~==)
 
 -- | Check that the semigroup @s@ acts on @x@ from the left.
 --
@@ -162,9 +180,16 @@ check_LActSg =
     prop (lawToPropStr (Left ActSg)) (prop_LActSg @x @s)
 
 
+prop_LActMnWith :: forall x s. LActMn x s
+  => (x -> x -> Bool) -> x -> Bool
+prop_LActMnWith eq x = eq ((mempty :: s) <>$ x) x
+
 -- | Check that @mempty <>$ x == x@.
 prop_LActMn :: forall x s. (LActMn x s, Eq x) => x -> Bool
-prop_LActMn x = (mempty :: s) <>$ x == x
+prop_LActMn = prop_LActMnWith @x @s (==)
+
+approx_prop_LActMn :: forall x s. (LActMn x s, AEq x) => x -> Bool
+approx_prop_LActMn = prop_LActMnWith @x @s (~==)
 
 -- | Check that the monoid @s@ acts on @x@ from the left.
 --
@@ -178,6 +203,17 @@ check_LActMn =
   describe ("Left monoid action, " ++ showActeeActor @x @s) $ do
     prop (lawToPropStr (Left ActSg)) (prop_LActSg @x @s)
     prop (lawToPropStr (Left ActMn)) (prop_LActMn @x @s)
+
+-- | Check a left monoid action using 'AEq' approximate equality.
+-- This uses the library's fixed tolerance and treats two NaNs as equal.
+approx_check_LActMn :: forall x s.
+  ( LActMn x s, Arbitrary x, Arbitrary s, Show x, Show s, AEq x
+  , Typeable x, Typeable s )
+  => Spec
+approx_check_LActMn =
+  describe ("Approximate left monoid action, " ++ showActeeActor @x @s) $ do
+    prop (lawToPropStr (Left ActSg)) (approx_prop_LActSg @x @s)
+    prop (lawToPropStr (Left ActMn)) (approx_prop_LActMn @x @s)
 
 -- | Check that the group @s@ acts on @x@ from the left.
 --
@@ -252,9 +288,16 @@ check_LActMnMorph =
     prop (lawToPropStr (Left ActDistrib)) (prop_LActDistrib @x @s)
     prop (lawToPropStr (Left ActNeutral)) (prop_LActNeutral @x @s)
 
+prop_RActSgWith :: forall x s. RActSg x s
+  => (x -> x -> Bool) -> x -> s -> s -> Bool
+prop_RActSgWith eq x s t = eq (x $<> (s <> t)) ((x $<> s) $<> t)
+
 -- | Check that @x $<> (s <> t) == (x $<> s) $<> t@.
 prop_RActSg :: forall x s. (RActSg x s, Eq x) => x -> s -> s -> Bool
-prop_RActSg x s t = x $<> (s <> t) == (x $<> s) $<> t
+prop_RActSg = prop_RActSgWith @x @s (==)
+
+approx_prop_RActSg :: forall x s. (RActSg x s, AEq x) => x -> s -> s -> Bool
+approx_prop_RActSg = prop_RActSgWith @x @s (~==)
 
 -- | Check that the semigroup @s@ acts on @x@ from the right.
 --
@@ -268,9 +311,16 @@ check_RActSg =
   describe ("Right semigroup action, " ++ showActeeActor @x @s) $ do
     prop (lawToPropStr (Right ActSg)) (prop_RActSg @x @s)
 
+prop_RActMnWith :: forall x s. RActMn x s
+  => (x -> x -> Bool) -> x -> Bool
+prop_RActMnWith eq x = eq (x $<> (mempty :: s)) x
+
 -- | Check that @x $<> mempty == x@.
 prop_RActMn :: forall x s. (RActMn x s, Eq x) => x -> Bool
-prop_RActMn x = x $<> (mempty :: s) == x
+prop_RActMn = prop_RActMnWith @x @s (==)
+
+approx_prop_RActMn :: forall x s. (RActMn x s, AEq x) => x -> Bool
+approx_prop_RActMn = prop_RActMnWith @x @s (~==)
 
 -- | Check that the monoid @s@ acts on @x@ from the right.
 --
@@ -284,6 +334,16 @@ check_RActMn =
   describe ("Right monoid action, " ++ showActeeActor @x @s) $ do
     prop (lawToPropStr (Right ActSg)) (prop_RActSg @x @s)
     prop (lawToPropStr (Right ActMn)) (prop_RActMn @x @s)
+
+-- | Check a right monoid action using 'AEq' approximate equality.
+approx_check_RActMn :: forall x s.
+  ( RActMn x s, Arbitrary x, Arbitrary s, Show x, Show s, AEq x
+  , Typeable x, Typeable s )
+  => Spec
+approx_check_RActMn =
+  describe ("Approximate right monoid action, " ++ showActeeActor @x @s) $ do
+    prop (lawToPropStr (Right ActSg)) (approx_prop_RActSg @x @s)
+    prop (lawToPropStr (Right ActMn)) (approx_prop_RActMn @x @s)
 
 -- | Check that the group @s@ acts on @x@ from the right.
 --
@@ -455,6 +515,12 @@ prop_LTorsor :: forall x g.
 prop_LTorsor y x g =
   prop_LTorsor1 @x @g y x && prop_LTorsor2 @x @g x g
 
+-- | Check both left torsor laws using approximate equality.
+approx_prop_LTorsor :: forall x g.
+  (LTorsor x g, AEq x, AEq g) => x -> x -> g -> Bool
+approx_prop_LTorsor y x g =
+  (ldiff @x @g y x <>$ x) ~== y && ldiff @x @g (g <>$ x) x ~== g
+
 -- | Check that @ldiff y x <>$ x == y@.
 prop_LTorsor1 :: forall x g. (LTorsor x g, Eq x) => x -> x -> Bool
 prop_LTorsor1 y x = ldiff @x @g y x <>$ x == y
@@ -476,6 +542,17 @@ check_LTorsor =
     prop (lawToPropStr (Left ActSg)) (prop_LActSg @x @g)
     prop (lawToPropStr (Left ActMn)) (prop_LActMn @x @g)
     prop (lawToPropStr (Left Torsor)) (prop_LTorsor @x @g)
+
+-- | Check a left torsor using 'AEq' approximate equality.
+approx_check_LTorsor :: forall x g.
+  ( LTorsor x g, Arbitrary x, Arbitrary g, Show x, Show g, AEq x, AEq g
+  , Typeable x, Typeable g )
+  => Spec
+approx_check_LTorsor =
+  describe ("Approximate left torsor, " ++ showActeeActor @x @g) $ do
+    prop (lawToPropStr (Left ActSg)) (approx_prop_LActSg @x @g)
+    prop (lawToPropStr (Left ActMn)) (approx_prop_LActMn @x @g)
+    prop (lawToPropStr (Left Torsor)) (approx_prop_LTorsor @x @g)
 
 -- | Check that @g@ acts on @x@ from the left by monoid morphisms as a torsor.
 --
@@ -500,6 +577,12 @@ prop_RTorsor :: forall x g.
 prop_RTorsor y x g =
   prop_RTorsor1 @x @g y x && prop_RTorsor2 @x @g x g
 
+-- | Check both right torsor laws using approximate equality.
+approx_prop_RTorsor :: forall x g.
+  (RTorsor x g, AEq x, AEq g) => x -> x -> g -> Bool
+approx_prop_RTorsor y x g =
+  (x $<> rdiff @x @g y x) ~== y && rdiff @x @g (x $<> g) x ~== g
+
 -- | Check that @x $<> rdiff y x == y@.
 prop_RTorsor1 :: forall x g. (RTorsor x g, Eq x) => x -> x -> Bool
 prop_RTorsor1 y x = x $<> rdiff @x @g y x == y
@@ -521,6 +604,17 @@ check_RTorsor =
     prop (lawToPropStr (Right ActSg)) (prop_RActSg @x @g)
     prop (lawToPropStr (Right ActMn)) (prop_RActMn @x @g)
     prop (lawToPropStr (Right Torsor)) (prop_RTorsor @x @g)
+
+-- | Check a right torsor using 'AEq' approximate equality.
+approx_check_RTorsor :: forall x g.
+  ( RTorsor x g, Arbitrary x, Arbitrary g, Show x, Show g, AEq x, AEq g
+  , Typeable x, Typeable g )
+  => Spec
+approx_check_RTorsor =
+  describe ("Approximate right torsor, " ++ showActeeActor @x @g) $ do
+    prop (lawToPropStr (Right ActSg)) (approx_prop_RActSg @x @g)
+    prop (lawToPropStr (Right ActMn)) (approx_prop_RActMn @x @g)
+    prop (lawToPropStr (Right Torsor)) (approx_prop_RTorsor @x @g)
 
 -- | Check that @g@ acts on @x@ from the right by monoid morphisms as a torsor.
 --

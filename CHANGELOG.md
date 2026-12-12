@@ -48,6 +48,7 @@ and this project adheres to the
 - Fix `RSemidirect` : the definition `(<>)` was wrong (not associative).
 - Remove the deprecated semidirect functions `lerase`, `lforget`, `lembedActor`,
   `lembedActee`, `rerase`, `rforget`, `rembedActor`, and `rembedActee`.
+- Remove wrong instances for `Torsor x (Product x)`. It did not follow the laws.
 
 ### Added
 
