@@ -6,10 +6,10 @@
 
 * Left and right actions of
   * sets
-  * semigroup
+  * semigroups
   * monoids
   * groups
-* Semidirect product
+* Semidirect products
 * Group torsors
 * Cyclic actions
 * Generated actions
@@ -17,7 +17,7 @@
 
 ### Fine-grained class hierarchy
 
-Left and right actions with a fine-grained class hierarchy for action properties. For left actions, here are the provided classes :
+Left and right actions have a fine-grained class hierarchy for action properties. For left actions, the provided classes are:
 
 ``` haskell
 class LAct               -- Set action
@@ -31,9 +31,9 @@ class LAct               -- Set action
 
 ```
 
-### Derive most of you action instances
+### Derive most of your action instances
 
-The acting type is always the second parameter. Use this with `DerivingVia` language extension to derive action instances :
+The acting type is always the second parameter. Use the `DerivingVia` language extension to derive action instances:
 
 ``` haskell
 import Data.Act
@@ -44,14 +44,14 @@ newtype Duration = Duration Seconds
   deriving (Semigroup, Monoid) via (Sum Float)
 
   deriving (LAct Seconds, RAct Seconds) via (ActSelf' (Sum Float))
-  -- derives LAct Second  Duration
+  -- derives LAct Seconds Duration
 
   deriving (LAct [Seconds], RAct [Seconds]) via (ActMap (ActSelf' (Sum Float)))
-   -- derives LAct [Second] Duration
+   -- derives LAct [Seconds] Duration
 
 newtype Durations = Durations [Duration]
   deriving (LAct Seconds, RAct Seconds) via (ActFold [Duration])
-  -- derives LAct Second [Durations]
+  -- derives LAct Seconds [Durations]
 
 ```
 
@@ -71,7 +71,7 @@ Seconds 9.0
 
 ### Semidirect products
 
-This fine-grained hierarchy allows to check for associativity and existence of neutral elements using _semidirect products_.
+This fine-grained hierarchy allows you to check associativity and the existence of neutral elements using _semidirect products_.
 
 ``` haskell
 >>> import Data.Semigroup
@@ -79,7 +79,7 @@ This fine-grained hierarchy allows to check for associativity and existence of n
 LPair {lactee = Sum {getSum = 7}, lactor = Product {getProduct = 8}}
 ```
 
-GHC will complain when using a semigroup action that is not distributive :
+GHC will report an error if you use a semigroup action that is not distributive:
 
 ```haskell
 >>> LPair (Sum 1) (Sum 2) <> LPair (Sum (3 :: Int)) (Sum (4 :: Int))
@@ -89,7 +89,7 @@ No instance for `LActDistrib (Sum Int) (Sum Int)'
 
 ## Comparison with other action libraries
 
-Here is a list of action libraries on hackage :
+Here is a list of action libraries on Hackage:
 
 - [monoid-extra](https://github.com/diagrams/monoid-extras)
 - [acts](https://hackage.haskell.org/package/acts)
@@ -97,10 +97,10 @@ Here is a list of action libraries on hackage :
 - [raaz](https://hackage.haskell.org/package/raaz-0.0.1/docs/Raaz-Core-MonoidalAction.html)
 
 
-In comparison with these libraries, `lr-acts`is the only library that :
+Compared with these libraries, `lr-acts` is the only library that:
 - Implements right actions
 - Implements cyclic actions and generated actions
 - Ensures the associativity and the neutrality of `mempty` in semidirect products
-- Proposes several newtypes for deriving instances (note that [acts](https://hackage.haskell.org/package/acts) proposes a deriving mechanism, but centered around the actee type, not the actor type as in this library)
+- Provides several newtypes for deriving instances (note that [acts](https://hackage.haskell.org/package/acts) provides a deriving mechanism centered around the actee type, rather than the actor type as in this library)
 
-The main drawback of providing right actions and checking properties for semidirect products is that the number of instances can quickly be overwhelming. It can be a lot of boiler plate to declare them all, especially when the acting semigroup is commutative.
+The main drawback of providing right actions and checking properties for semidirect products is that the number of instances can quickly become overwhelming. Declaring them all can require a lot of boilerplate, especially when the acting semigroup is commutative.
