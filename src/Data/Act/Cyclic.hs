@@ -427,7 +427,7 @@ instance RActCyclic Bool (RDefault 'True Bool) where
   rshift = RDefault
 
 instance RActCyclic Bool (RDefault 'False Bool) where
-  rorigin' = True
+  rorigin' = False
   rshift = RDefault
 
 instance (Num a, KnownNat n) => RActCyclic a (RDefault n a) where
@@ -437,7 +437,7 @@ instance (Num a, KnownNat n) => RActCyclic a (RDefault n a) where
 instance (Fractional a, KnownNat n, KnownNat m)
   => RActCyclic a (RDefault (n :% m) a) where
   rorigin' = fromInteger (natVal (Proxy :: Proxy n))
-          / fromInteger (natVal (Proxy :: Proxy n))
+          / fromInteger (natVal (Proxy :: Proxy m))
   rshift = RDefault
 
 
