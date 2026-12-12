@@ -31,18 +31,20 @@ data ActLaw =
                   --   [Right] : @ (x <> y) $<> s == (x $<> s) <> (y $<> s) @
   | ActNeutral    -- ^ [Left]  : @ s <>$ mempty == mempty @
                   --   [Right] : @ mempty $<> s == mempty @
-  | Torsor        -- ^ [Left]  : @ ldiff y x <>$ x == y @ and
-                  --              @ ldiff (g <>$ x) x == g @
-                  --   [Right] : @ x $<> rdiff y x == y @ and
-                  --              @ rdiff (x $<> g) x == g @
   | ActCyclic     -- ^ [Left]  : @ lshift x <>$ lorigin == x @
                   --   [Right] : @ rorigin $<> rshift x == x @
+  -- Generator laws
   | ActGen        -- ^ [Left]  : @ snd (lshiftFromGen x) <>$ fst (lshiftFromGen x) == x @
                   --   [Right] : @ fst (rshiftFromGen x) $<> snd (rshiftFromGen x) == x @
   | FstShiftIsGen -- ^ [Left]  : @ lgenerators (fst (lshiftFromGen x)) == True @
                   --   [Right] : @ rgenerators (fst (rshiftFromGen x)) == True @
   | GenListIsGen  -- ^ [Left]  : @ lgenerators x == (x `elem` lgeneratorsList) @
                   --   [Right] : @ rgenerators x == (x `elem` rgeneratorsList) @
+  -- Torsor laws
+  | DiffActee     -- ^ [Left]  : @ ldiff y x <>$ x == y @
+                  --   [Right] : @ x $<> rdiff y x == y @
+  | DiffActor     -- ^ [Left]  : @ ldiff (g <>$ x) x == g @
+                  --   [Right] : @ rdiff (x $<> g) x == g @
   deriving (Enum, Bounded)
 
 
@@ -105,13 +107,21 @@ getLawInfo (Right ActNeutral) = LawInfo
   { lawEquation = "mempty $<> s == mempty"
   , lawName = "RActNeutral"
   }
-getLawInfo (Left Torsor) = LawInfo
-  { lawEquation = "ldiff y x <>$ x == y and ldiff (g <>$ x) x == g"
-  , lawName = "LTorsor"
+getLawInfo (Left DiffActee) = LawInfo
+  { lawEquation = "ldiff y x <>$ x == y"
+  , lawName = "LDiffActee"
   }
-getLawInfo (Right Torsor) = LawInfo
-  { lawEquation = "x $<> rdiff y x == y and rdiff (x $<> g) x == g"
-  , lawName = "RTorsor"
+getLawInfo (Right DiffActee) = LawInfo
+  { lawEquation = "x $<> rdiff y x == y"
+  , lawName = "RDiffActee"
+  }
+getLawInfo (Left DiffActor) = LawInfo
+  { lawEquation = "ldiff (g <>$ x) x == g"
+  , lawName = "LDiffActor"
+  }
+getLawInfo (Right DiffActor) = LawInfo
+  { lawEquation = "rdiff (x $<> g) x == g"
+  , lawName = "RDiffActor"
   }
 getLawInfo (Left ActCyclic) = LawInfo
   { lawEquation = "lshift x <>$ lorigin == x"
@@ -513,21 +523,29 @@ check_RActGen =
 prop_LTorsor :: forall x g.
   (LTorsor x g, Eq x, Eq g) => x -> x -> g -> Bool
 prop_LTorsor y x g =
-  prop_LTorsor1 @x @g y x && prop_LTorsor2 @x @g x g
+  prop_LDiffActee @x @g y x && prop_LDiffActor @x @g x g
 
 -- | Check both left torsor laws using approximate equality.
 approx_prop_LTorsor :: forall x g.
   (LTorsor x g, AEq x, AEq g) => x -> x -> g -> Bool
 approx_prop_LTorsor y x g =
-  (ldiff @x @g y x <>$ x) ~== y && ldiff @x @g (g <>$ x) x ~== g
+  approx_prop_LDiffActee @x @g y x && approx_prop_LDiffActor @x @g x g
 
 -- | Check that @ldiff y x <>$ x == y@.
-prop_LTorsor1 :: forall x g. (LTorsor x g, Eq x) => x -> x -> Bool
-prop_LTorsor1 y x = ldiff @x @g y x <>$ x == y
+prop_LDiffActee :: forall x g. (LTorsor x g, Eq x) => x -> x -> Bool
+prop_LDiffActee y x = ldiff @x @g y x <>$ x == y
+
+-- | Check that @ldiff y x <>$ x ~== y@.
+approx_prop_LDiffActee :: forall x g. (LTorsor x g, AEq x) => x -> x -> Bool
+approx_prop_LDiffActee y x = (ldiff @x @g y x <>$ x) ~== y
 
 -- | Check that @ldiff (g <>$ x) x == g@.
-prop_LTorsor2 :: forall x g. (LTorsor x g, Eq g) => x -> g -> Bool
-prop_LTorsor2 x g = ldiff @x @g (g <>$ x) x == g
+prop_LDiffActor :: forall x g. (LTorsor x g, Eq g) => x -> g -> Bool
+prop_LDiffActor x g = ldiff @x @g (g <>$ x) x == g
+
+-- | Check that @ldiff (g <>$ x) x ~== g@.
+approx_prop_LDiffActor :: forall x g. (LTorsor x g, AEq g) => x -> g -> Bool
+approx_prop_LDiffActor x g = ldiff @x @g (g <>$ x) x ~== g
 
 -- | Check that the left action of @g@ makes @x@ a torsor.
 --
@@ -541,7 +559,8 @@ check_LTorsor =
   describe ("Left torsor, " ++ showActeeActor @x @g) $ do
     prop (lawToPropStr (Left ActSg)) (prop_LActSg @x @g)
     prop (lawToPropStr (Left ActMn)) (prop_LActMn @x @g)
-    prop (lawToPropStr (Left Torsor)) (prop_LTorsor @x @g)
+    prop (lawToPropStr (Left DiffActee)) (prop_LDiffActee @x @g)
+    prop (lawToPropStr (Left DiffActor)) (prop_LDiffActor @x @g)
 
 -- | Check a left torsor using 'AEq' approximate equality.
 approx_check_LTorsor :: forall x g.
@@ -552,7 +571,8 @@ approx_check_LTorsor =
   describe ("Approximate left torsor, " ++ showActeeActor @x @g) $ do
     prop (lawToPropStr (Left ActSg)) (approx_prop_LActSg @x @g)
     prop (lawToPropStr (Left ActMn)) (approx_prop_LActMn @x @g)
-    prop (lawToPropStr (Left Torsor)) (approx_prop_LTorsor @x @g)
+    prop (lawToPropStr (Left DiffActee)) (approx_prop_LDiffActee @x @g)
+    prop (lawToPropStr (Left DiffActor)) (approx_prop_LDiffActor @x @g)
 
 -- | Check that @g@ acts on @x@ from the left by monoid morphisms as a torsor.
 --
@@ -569,27 +589,36 @@ check_LActMnMorph_and_LTorsor =
     prop (lawToPropStr (Left ActMn)) (prop_LActMn @x @g)
     prop (lawToPropStr (Left ActDistrib)) (prop_LActDistrib @x @g)
     prop (lawToPropStr (Left ActNeutral)) (prop_LActNeutral @x @g)
-    prop (lawToPropStr (Left Torsor)) (prop_LTorsor @x @g)
+    prop (lawToPropStr (Left DiffActee)) (prop_LDiffActee @x @g)
+    prop (lawToPropStr (Left DiffActor)) (prop_LDiffActor @x @g)
 
 -- | Check that @x $<> rdiff y x == y@ and @rdiff (x $<> g) x == g@.
 prop_RTorsor :: forall x g.
   (RTorsor x g, Eq x, Eq g) => x -> x -> g -> Bool
 prop_RTorsor y x g =
-  prop_RTorsor1 @x @g y x && prop_RTorsor2 @x @g x g
+  prop_RDiffActee @x @g y x && prop_RDiffActor @x @g x g
 
 -- | Check both right torsor laws using approximate equality.
 approx_prop_RTorsor :: forall x g.
   (RTorsor x g, AEq x, AEq g) => x -> x -> g -> Bool
 approx_prop_RTorsor y x g =
-  (x $<> rdiff @x @g y x) ~== y && rdiff @x @g (x $<> g) x ~== g
+  approx_prop_RDiffActee @x @g y x && approx_prop_RDiffActor @x @g x g
 
 -- | Check that @x $<> rdiff y x == y@.
-prop_RTorsor1 :: forall x g. (RTorsor x g, Eq x) => x -> x -> Bool
-prop_RTorsor1 y x = x $<> rdiff @x @g y x == y
+prop_RDiffActee :: forall x g. (RTorsor x g, Eq x) => x -> x -> Bool
+prop_RDiffActee y x = x $<> rdiff @x @g y x == y
+
+-- | Check that @x $<> rdiff y x ~== y@.
+approx_prop_RDiffActee :: forall x g. (RTorsor x g, AEq x) => x -> x -> Bool
+approx_prop_RDiffActee y x = (x $<> rdiff @x @g y x) ~== y
 
 -- | Check that @rdiff (x $<> g) x == g@.
-prop_RTorsor2 :: forall x g. (RTorsor x g, Eq g) => x -> g -> Bool
-prop_RTorsor2 x g = rdiff @x @g (x $<> g) x == g
+prop_RDiffActor :: forall x g. (RTorsor x g, Eq g) => x -> g -> Bool
+prop_RDiffActor x g = rdiff @x @g (x $<> g) x == g
+
+-- | Check that @rdiff (x $<> g) x ~== g@.
+approx_prop_RDiffActor :: forall x g. (RTorsor x g, AEq g) => x -> g -> Bool
+approx_prop_RDiffActor x g = rdiff @x @g (x $<> g) x ~== g
 
 -- | Check that the right action of @g@ makes @x@ a torsor.
 --
@@ -603,7 +632,8 @@ check_RTorsor =
   describe ("Right torsor, " ++ showActeeActor @x @g) $ do
     prop (lawToPropStr (Right ActSg)) (prop_RActSg @x @g)
     prop (lawToPropStr (Right ActMn)) (prop_RActMn @x @g)
-    prop (lawToPropStr (Right Torsor)) (prop_RTorsor @x @g)
+    prop (lawToPropStr (Right DiffActee)) (prop_RDiffActee @x @g)
+    prop (lawToPropStr (Right DiffActor)) (prop_RDiffActor @x @g)
 
 -- | Check a right torsor using 'AEq' approximate equality.
 approx_check_RTorsor :: forall x g.
@@ -614,7 +644,8 @@ approx_check_RTorsor =
   describe ("Approximate right torsor, " ++ showActeeActor @x @g) $ do
     prop (lawToPropStr (Right ActSg)) (approx_prop_RActSg @x @g)
     prop (lawToPropStr (Right ActMn)) (approx_prop_RActMn @x @g)
-    prop (lawToPropStr (Right Torsor)) (approx_prop_RTorsor @x @g)
+    prop (lawToPropStr (Right DiffActee)) (approx_prop_RDiffActee @x @g)
+    prop (lawToPropStr (Right DiffActor)) (approx_prop_RDiffActor @x @g)
 
 -- | Check that @g@ acts on @x@ from the right by monoid morphisms as a torsor.
 --
@@ -631,4 +662,5 @@ check_RActMnMorph_and_RTorsor =
     prop (lawToPropStr (Right ActMn)) (prop_RActMn @x @g)
     prop (lawToPropStr (Right ActDistrib)) (prop_RActDistrib @x @g)
     prop (lawToPropStr (Right ActNeutral)) (prop_RActNeutral @x @g)
-    prop (lawToPropStr (Right Torsor)) (prop_RTorsor @x @g)
+    prop (lawToPropStr (Right DiffActee)) (prop_RDiffActee @x @g)
+    prop (lawToPropStr (Right DiffActor)) (prop_RDiffActor @x @g)
