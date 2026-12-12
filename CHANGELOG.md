@@ -52,5 +52,6 @@ and this project adheres to the
 
 ### Added
 
-- Conversion instances for `Sum` and `Product`
+- Instances for `Sum` and `Product`
+- Heterogeneous sum `+$`  and product `*$`
 - Digging actors
