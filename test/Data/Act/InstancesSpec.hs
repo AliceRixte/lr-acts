@@ -38,14 +38,6 @@ instance Arbitrary a => Arbitrary (ActFold' a) where
   arbitrary = ActFold' <$> arbitrary
   shrink (ActFold' x) = ActFold' <$> shrink x
 
-instance Arbitrary a => Arbitrary (Sg.First a) where
-  arbitrary = Sg.First <$> arbitrary
-  shrink (Sg.First x) = Sg.First <$> shrink x
-
-instance Arbitrary a => Arbitrary (Sg.Last a) where
-  arbitrary = Sg.Last <$> arbitrary
-  shrink (Sg.Last x) = Sg.Last <$> shrink x
-
 spec :: Spec
 spec = do
   describe "Action instances" $ do
