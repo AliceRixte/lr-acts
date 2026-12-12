@@ -1,0 +1,35 @@
+% La figure est sélectionnée par le nom de sortie passé à latexmk.
+\documentclass[border=1pt]{standalone}
+\usepackage[french]{babel}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{newtxmath}
+\usepackage[table]{xcolor}
+\usepackage{tikz}
+\usepackage{nicematrix}
+\usepackage{ifthen}
+\usepackage{keyval}
+
+\input{formatter.tex}
+
+\input{piano-roll.tex}
+\input{figures/blue-square-identity.tex}
+\input{figures/blue-square-translation.tex}
+\input{figures/blue-square-rotation.tex}
+\input{figures/blue-square-scale.tex}
+
+\setlength{\textwidth}{\dimexpr210mm-4cm\relax}
+\begin{document}
+\newif\iffigureselected
+\ifthenelse{\equal{\jobname}{\detokenize{all-aff}}}{\figureselectedtrue\input{figures/all-aff.tex}}{}
+\ifthenelse{\equal{\jobname}{\detokenize{aff-compose-transl-then-rotate}}}{\figureselectedtrue\input{figures/aff-compose-transl-then-rotate.tex}}{}
+\ifthenelse{\equal{\jobname}{\detokenize{aff-compose-rotate-then-transl}}}{\figureselectedtrue\input{figures/aff-compose-rotate-then-transl.tex}}{}
+\ifthenelse{\equal{\jobname}{\detokenize{aff-compose}}}{%
+  \figureselectedtrue
+  \renewcommand{\arraystretch}{3.4}%
+  \input{figures/aff-compose.tex}%
+}{}
+\iffigureselected\else
+  \PackageError{figures-svg}{Figure inconnue : \jobname}{Utiliser make svg pour exporter les figures.}
+\fi
+\end{document}

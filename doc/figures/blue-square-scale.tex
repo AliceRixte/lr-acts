@@ -1,0 +1,11 @@
+
+\newcommand\blueSquareScale{%
+  \begin{tikzpicture}[scale=0.8, baseline=(current bounding box.center)]
+    % Carré original (ghosted)
+    \fill[fill=white] (0,0) rectangle (1,1);
+    \draw[draw=black!50, line width=0.03, dashed] (0,0) rectangle (1,1);
+    % Carré mis à l'échelle 0.5 (centré)
+    \fill[fill=bluePandia] (0.25,0.25) rectangle (0.75,0.75);
+    \draw[draw=black, line width=0.05] (0.25,0.25) rectangle (0.75,0.75);
+  \end{tikzpicture}
+}

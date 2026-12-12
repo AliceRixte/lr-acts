@@ -1,0 +1,77 @@
+% Compiler depuis ce dossier avec : make
+% Exporter les quatre figures en SVG avec : make svg
+% Outils nécessaires : latexmk, LuaLaTeX et pdftocairo.
+\documentclass{article}
+
+\usepackage[a4paper,margin=2cm]{geometry}
+\usepackage[french]{babel}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{newtxmath}
+\usepackage[table]{xcolor}
+\usepackage{tikz}
+\usepackage{graphicx}
+\usepackage{nicematrix}
+\usepackage{subcaption}
+\usepackage{floatpag}
+\usepackage{gensymb}
+\usepackage{ifthen}
+\usepackage{keyval}
+
+\input{formatter.tex}
+
+\input{piano-roll.tex}
+\input{figures/blue-square-identity.tex}
+\input{figures/blue-square-translation.tex}
+\input{figures/blue-square-rotation.tex}
+\input{figures/blue-square-scale.tex}
+
+\newcommand*{\centerfloat}{\centering}
+
+\begin{document}
+
+\begin{table}[htbp]
+  \centering
+  \input{figures/all-aff.tex}
+  \caption{Correspondance entre transformations affines et matrices homogènes. La composante \textcolor{darkred}{linéaire} est en rouge et la \textcolor{darkblue}{translation} en bleu}
+  \label{tab:affine-transf}
+\end{table}
+
+\clearpage
+
+\begin{figure}[p]
+  %ltex:enabled=false
+  \centerfloat
+  \thisfloatpagestyle{empty}
+  \vspace{-20mm}
+    \begin{subfigure}{0.475 \textwidth}
+
+    \resizebox{\textwidth}{!}{
+    \input{figures/aff-compose-transl-then-rotate.tex}
+    }
+    \caption{La transformation affine $\LPair{\vecTwoD{2}{0}}{\Rth{\frac{\pi}{4}}}$ :  translation vers la droite puis rotation de $45\degree$}
+  %ltex:enabled=false
+    \label{fig:aff-compose-transl-then-rotate}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}{0.475 \textwidth}
+    \resizebox{\textwidth}{!}{
+    \input{figures/aff-compose-rotate-then-transl.tex}
+    }
+    \caption{La transformation affine $\LPair{\vecTwoD{0}{0}}{\Rth{\frac{\pi}{4}}} + \LPair{\vecTwoD{2}{0}}{\Mat{I_2}}$ : rotation de $45\degree$ puis translation}
+     \label{fig:aff-compose-rotate-then-transl}
+  \end{subfigure}
+
+  \begin{subfigure}[t]{1\textwidth}
+    \vspace{0mm}
+    \centering
+    \renewcommand{\arraystretch}{3.4}
+    \input{figures/aff-compose.tex}
+    \caption{\renewcommand{\arraystretch}{1}Étapes de calcul de l'application de $\LPair{\vecTwoD{1}{0}}{\Rth{\frac{\pi}{4}}} + \LPair{\vecTwoD{1}{0}}{\Ssig{2}} + \LPair{\vecTwoD{1}{0}}{\Ssig{\frac{1}{2}}}$ à un carré.}
+    \label{fig:aff-compose-complex}
+  \end{subfigure}
+  \caption{Application de diverses transformations affines à un carré}
+  \label{fig:aff-compose}
+\end{figure}
+
+\end{document}

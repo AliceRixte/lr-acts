@@ -1,0 +1,87 @@
+\makeatletter
+\define@key{pianoroll}{scale}{\def\pianoroll@scale{#1}}
+\define@key{pianoroll}{tiksPerBeat}{\def\pianoroll@tiksPerBeat{#1}}
+\define@key{pianoroll}{timeBegin}{\def\pianoroll@timeBegin{#1}}
+\define@key{pianoroll}{timeEnd}{\def\pianoroll@timeEnd{#1}}
+\define@key{pianoroll}{lowPitch}{\def\pianoroll@lowPitch{#1}}
+\define@key{pianoroll}{highPitch}{\def\pianoroll@highPitch{#1}}
+\define@key{pianoroll}{axisMargin}{\def\pianoroll@axisMargin{#1}}
+\define@key{pianoroll}{textSize}{\def\pianoroll@textSize{#1}}
+\define@key{pianoroll}{xlabel}{\def\pianoroll@xlabel{#1}}
+\define@key{pianoroll}{ylabel}{\def\pianoroll@ylabel{#1}}
+\define@key{pianoroll}{xlabelPos}{\def\pianoroll@xlabelPos{#1}} % 0 under, 1 over
+\define@key{pianoroll}{axisOpacity}{\def\pianoroll@axisOpacity{#1}}
+\define@key{pianoroll}{hideXYLabels}{\def\pianoroll@hideXYLabels{#1}} % 0 don't hide 1 hide
+\define@key{pianoroll}{hideLabels}{\def\pianoroll@hideLabels{#1}} % 0 don't hide 1 hide
+\define@key{pianoroll}{hideDots}{\def\pianoroll@hideDots{#1}} % 0 don't hide 1 hide
+\define@key{pianoroll}{hideCoord}{\def\pianoroll@hideCoord{#1}} % 0 don't hide 1 hide
+
+
+
+
+\newenvironment{pianoroll}[1][]{%
+  % default arguments
+  \setkeys{pianoroll}{scale=1, tiksPerBeat=1, timeBegin = 0, timeEnd = 4 , lowPitch = 0, highPitch=3, textSize = \normalsize, axisMargin = 1/2, xlabelPos=1, axisOpacity=1, hideLabels=0,  hideXYLabels=0, hideCoord=0, hideDots=0, xlabel = Beats, ylabel = Pitch,  #1}
+  \begin{tikzpicture}[scale=\pianoroll@scale]%\NoAutoSpacing % Use NoAutoSpacing when using french babel
+    % Put argument from the pianoroll environment in pgf macros
+    \pgfmathsetmacro{\TIMEBEGIN}{\pianoroll@timeBegin}
+    \pgfmathsetmacro{\TIMEEND}{\pianoroll@timeEnd}
+    \pgfmathsetmacro{\TIKSPERBEAT}{\pianoroll@tiksPerBeat}
+    \pgfmathsetmacro{\LOWPITCH}{\pianoroll@lowPitch}
+    \pgfmathsetmacro{\HIGHPITCH}{\pianoroll@highPitch}
+    \pgfmathsetmacro{\AXISMARGIN}{\pianoroll@axisMargin}
+    \pgfmathsetmacro{\XLABELPOS}{\pianoroll@xlabelPos}
+    \pgfmathsetmacro{\AXISOPACITY}{\pianoroll@axisOpacity}
+    \pgfmathsetmacro{\HIDELABELS}{\pianoroll@hideLabels}
+    \pgfmathsetmacro{\HIDEXYLABELS}{\pianoroll@hideXYLabels}
+    \pgfmathsetmacro{\HIDECOORD}{\pianoroll@hideCoord}
+    \pgfmathsetmacro{\HIDEDOTS}{\pianoroll@hideDots}
+
+    \pgfmathsetmacro{\FARDOWN} {\LOWPITCH  - \AXISMARGIN}
+    \pgfmathsetmacro{\FARUP}   {\HIGHPITCH  + \AXISMARGIN}
+    \pgfmathsetmacro{\FARLEFT} {\TIMEBEGIN * \TIKSPERBEAT - \AXISMARGIN}
+    \pgfmathsetmacro{\FARRIGHT}{\TIMEEND * \TIKSPERBEAT   + \AXISMARGIN}
+
+    \ifthenelse{\HIDECOORD > 0}{}{
+    \draw[lightgrayPhd, xstep=\TIKSPERBEAT, draw opacity = \AXISOPACITY] (\FARLEFT,\FARDOWN) grid (\FARRIGHT, \FARUP);
+
+      % Grid of dots
+    \ifthenelse{\HIDEDOTS > 0}{}{
+    \foreach \x in {\TIMEBEGIN, ..., \TIMEEND}
+    \foreach \y in {\LOWPITCH,  ..., \HIGHPITCH}
+        \fill[darkgrayPhd, opacity = \AXISOPACITY] (\x * \TIKSPERBEAT, \y) circle (2pt);
+    }
+
+    \ifthenelse{\HIDELABELS > 0}{
+      \draw[->, draw opacity = \AXISOPACITY] (\FARLEFT, 0) -- (\FARRIGHT, 0) node[above left]{};
+      \draw[->, draw opacity = \AXISOPACITY] (0, \FARDOWN) -- (0, \FARUP);
+    }{
+      \draw[->] (0, \FARDOWN) -- (0, \FARUP) node[below right] {\pianoroll@textSize \pianoroll@ylabel};
+    \ifthenelse{\XLABELPOS > 0}{
+      \draw[->, draw opacity = \AXISOPACITY] (\FARLEFT, 0) -- (\FARRIGHT, 0) node[above left]{\pianoroll@textSize \pianoroll@xlabel};
+      }{
+      \draw[->, draw opacity = \AXISOPACITY] (\FARLEFT, 0) -- (\FARRIGHT, 0) node[below left]{\pianoroll@textSize \pianoroll@xlabel};
+      }
+    }
+
+
+
+
+    \pgfmathsetmacro{\PITCHM}{\HIGHPITCH - 1}
+    \pgfmathsetmacro{\TIMEM}{\TIMEEND - 1}
+
+      % Add labels to axes
+  \ifthenelse{\HIDELABELS > 0}{}{
+    \ifthenelse{\XLABELPOS > 0}
+    {\foreach \x in {\TIMEBEGIN,...,\TIMEEND}
+      \node[opacity = \AXISOPACITY] at (\x * \TIKSPERBEAT + 0.25, -0.25) {\pgfmathsetmacro{\XLBL}{int (\x)}\pianoroll@textSize\XLBL};}
+    {\foreach \x in {\TIMEBEGIN,...,\TIMEM}
+      \node[opacity = \AXISOPACITY] at (\x * \TIKSPERBEAT + 0.25, -0.25) {\pgfmathsetmacro{\XLBL}{int (\x)}\pianoroll@textSize\XLBL};}
+    \foreach \y in {\LOWPITCH,..., \PITCHM}
+      \node[opacity = \AXISOPACITY] at (-0.25, \y + 0.5) {\pgfmathsetmacro{\YLBL}{int (\y)}\pianoroll@textSize\YLBL};
+
+      }
+    }
+}{\end{tikzpicture}
+}
+\makeatother

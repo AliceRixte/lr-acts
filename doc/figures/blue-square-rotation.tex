@@ -1,0 +1,12 @@
+\newcommand\blueSquareRotation{%
+  \begin{tikzpicture}[scale=0.8, baseline=(current bounding box.center)]
+    % Carré original (ghosted)
+    \fill[fill=gray!20] (0,0) rectangle (1,1);
+    \draw[draw=black!50, line width=0.03, dashed] (0,0) rectangle (1,1);
+    % Carré rotaté de 45 degrés autour du centre
+    \begin{scope}[rotate around={45:(0.5,0.5)}, shift={(0.5,0.5)}]
+      \fill[fill=bluePandia] (-0.5,-0.5) rectangle (0.5,0.5);
+      \draw[draw=black, line width=0.05] (-0.5,-0.5) rectangle (0.5,0.5);
+    \end{scope}
+  \end{tikzpicture}
+}
