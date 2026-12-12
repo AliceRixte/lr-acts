@@ -96,10 +96,6 @@ class LActGp x g => LTorsor x g where
   {-# INLINE (.-.) #-}
 
 
-instance LTorsor x () where
-  ldiff _ _ = ()
-  {-# INLINE ldiff #-}
-
 instance LTorsor x g => LTorsor x (Identity g) where
   ldiff y x = Identity (ldiff y x)
   {-# INLINE ldiff #-}
@@ -164,10 +160,6 @@ class RActGp x g => RTorsor x g where
   (.~.) = rdiff
   infix 6 .~.
   {-# INLINE (.~.) #-}
-
-instance RTorsor x () where
-  rdiff _ _ = ()
-  {-# INLINE rdiff #-}
 
 instance RTorsor x g => RTorsor x (Identity g) where
   rdiff y x = Identity (rdiff y x)

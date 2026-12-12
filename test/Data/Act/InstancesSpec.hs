@@ -93,12 +93,10 @@ spec = do
       prop "strictly folds right actions from the left" $
         \xs (x :: Int) -> x $<> ActFold' (map Sum xs) == foldl (+) x xs
     describe "unit actor" $ do
-      check_LActMnMorph_and_LTorsor @(Sum Int) @()
-      check_RActMnMorph_and_RTorsor @(Sum Int) @()
+      check_LActMnMorph @(Sum Int) @()
+      check_RActMnMorph @(Sum Int) @()
       check_LActCyclic @Int @()
       check_RActCyclic @Int @()
-      check_LTorsor @Int @()
-      check_RTorsor @Int @()
     describe "unit actee" $ do
       check_LActMnMorph @() @(Sum Int)
       check_RActMnMorph @() @(Sum Int)

@@ -576,7 +576,7 @@ approx_check_LTorsor =
 
 -- | Check that @g@ acts on @x@ from the left by monoid morphisms as a torsor.
 --
--- >>> check_LActMnMorph_and_LTorsor @(Sum Int) @()
+-- >>> check_LActMnMorph_and_LTorsor @() @(ActSelf ())
 --
 check_LActMnMorph_and_LTorsor :: forall x g.
   ( LActMnMorph x g, LTorsor x g
@@ -649,7 +649,7 @@ approx_check_RTorsor =
 
 -- | Check that @g@ acts on @x@ from the right by monoid morphisms as a torsor.
 --
--- >>> check_RActMnMorph_and_RTorsor @(Sum Int) @()
+-- >>> check_RActMnMorph_and_RTorsor @() @(ActSelf ())
 --
 check_RActMnMorph_and_RTorsor :: forall x g.
   ( RActMnMorph x g, RTorsor x g
