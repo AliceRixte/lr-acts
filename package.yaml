@@ -51,7 +51,9 @@ tests:
     - hspec >= 2.11
     - QuickCheck >= 2.17
     - ieee754 >= 0.8 && < 0.9
-    source-dirs:         test
+    source-dirs:
+    - test
+    - examples
 
 benchmarks:
   lr-acts-bench:

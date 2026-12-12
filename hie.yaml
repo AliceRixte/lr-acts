@@ -4,5 +4,7 @@ cradle:
       component: "lr-acts:lib"
     - path: "./test"
       component: "lr-acts:test:lr-acts-test"
+    - path: "./examples"
+      component: "lr-acts:test:lr-acts-test"
     - path: "./benchmark"
       component: "lr-acts:bench:lr-acts-bench"

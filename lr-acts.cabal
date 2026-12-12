@@ -58,15 +58,18 @@ test-suite lr-acts-test
   other-modules:
       Data.Act.ActSpec
       Data.Act.DigSpec
+      Data.Act.Examples.AffineSpec
       Data.Act.InstancesSpec
       Data.Act.Laws
       Data.Semidirect.LazySpec
       Data.Semidirect.StrictSpec
+      Data.Act.Examples.Affine
       Paths_lr_acts
   autogen-modules:
       Paths_lr_acts
   hs-source-dirs:
       test
+      examples
   ghc-options: -Wall -threaded
   build-tool-depends:
       hspec-discover:hspec-discover >=2.11
