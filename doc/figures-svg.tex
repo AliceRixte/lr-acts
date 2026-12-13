@@ -21,7 +21,8 @@
 \setlength{\textwidth}{\dimexpr210mm-4cm\relax}
 \begin{document}
 \newif\iffigureselected
-\ifthenelse{\equal{\jobname}{\detokenize{all-aff}}}{\figureselectedtrue\input{figures/all-aff.tex}}{}
+\ifthenelse{\equal{\jobname}{\detokenize{all-aff-en}}}{\figureselectedtrue\input{figures/all-aff-en.tex}}{}
+\ifthenelse{\equal{\jobname}{\detokenize{all-aff-fr}}}{\figureselectedtrue\input{figures/all-aff-fr.tex}}{}
 \ifthenelse{\equal{\jobname}{\detokenize{aff-compose-transl-then-rotate}}}{\figureselectedtrue\input{figures/aff-compose-transl-then-rotate.tex}}{}
 \ifthenelse{\equal{\jobname}{\detokenize{aff-compose-rotate-then-transl}}}{\figureselectedtrue\input{figures/aff-compose-rotate-then-transl.tex}}{}
 \ifthenelse{\equal{\jobname}{\detokenize{aff-compose}}}{%

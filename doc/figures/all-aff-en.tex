@@ -1,0 +1,94 @@
+\renewcommand{\arraystretch}{1}
+{\setlength{\tabcolsep}{0pt}
+\begin{NiceTabular}{|c c c c c|}
+  \hiderowcolors
+  \hline
+  \rowcolor{darkgrayPhd}
+  \parbox[c][2em][c]{0.14\textwidth}{\centering\textbf{Name}} &
+  \parbox[c][2em][c]{0.08\textwidth}{\centering\textbf{Not.}} &
+  \parbox[c][3em][c]{0.21\textwidth} {\centering\textbf{Affine transformation}} &
+  \parbox[c][2em][c]{0.19\textwidth}{\centering\textbf{Homogeneous matrix}} &
+  \parbox[c][2em][c]{0.20\textwidth}{\centering\textbf{Illustration}} \\
+
+\rowcolor{white}
+  Identity &
+  $\Mat{I}$ &
+  $ \langle
+  \displaystyle \color{darkblue}\begin{pmatrix}
+    0 \\ 0
+  \end{pmatrix}\color{black}, \color{darkred}\begin{pmatrix}
+  1 & 0  \\
+  0 & 1
+  \end{pmatrix}
+  \color{black}\rangle
+  $ &
+  $ \displaystyle \begin{pmatrix}
+  \color{darkred} 1 & \color{darkred} 0 & \color{darkblue} 0 \\
+  \color{darkred} 0 & \color{darkred} 1 & \color{darkblue} 0 \\
+  0 & 0 & 1
+  \end{pmatrix}
+  $ &
+  \parbox[c][2cm][c]{0.20\textwidth}{\centering\blueSquareIdentity} \\
+
+  \rowcolor{lightgrayPhd}
+  Translation &
+  $\Txy{x}{y}$  &
+  $ \langle \displaystyle \color{darkblue}\begin{pmatrix}
+    x \\ y
+  \end{pmatrix}\color{black}, \color{darkred}\begin{pmatrix}
+  1 & 0  \\
+  0 & 1
+  \end{pmatrix}
+  \color{black}\rangle
+  $ &
+  $ \displaystyle \begin{pmatrix}
+  \color{darkred} 1 & \color{darkred} 0 & \color{darkblue} x \\
+  \color{darkred} 0 & \color{darkred} 1 & \color{darkblue} y \\
+  0 & 0 & 1
+  \end{pmatrix}
+  $ &
+  \parbox[c][2cm][c]{0.20\textwidth}{\centering\blueSquareTranslation} \\
+
+  \rowcolor{white}
+  Rotation &
+  $\Rth{\theta}$ &
+    \parbox[c][2cm][c]{0.27\textwidth}{\centering$
+  \langle
+  \displaystyle \color{darkblue} \begin{pmatrix}
+    0 \\ 0
+  \end{pmatrix}\color{black},
+  \color{darkred} \begin{pmatrix}
+    \cos \theta & -\sin \theta \\
+    \sin \theta & \cos \theta
+  \end{pmatrix}
+  \color{black}\rangle
+  $} &
+  \parbox[c][2cm][c]{0.21\textwidth}{\centering$
+  \displaystyle \begin{pmatrix}
+    \color{darkred} \cos \theta & \color{darkred} -\sin \theta & \color{darkblue} 0  \\
+    \color{darkred} \sin \theta & \color{darkred} \cos \theta  & \color{darkblue} 0  \\
+    0 & 0 & 1
+  \end{pmatrix}
+  $} &
+  \parbox[c][2cm][c]{0.20\textwidth}{\centering\blueSquareRotation} \\
+
+
+  \rowcolor{lightgrayPhd}
+  \parbox[c][2cm][c]{0.14\textwidth}{\centering Scaling} &
+  $\Ssig{\sigma}$ &
+  $ \langle
+  \displaystyle \color{darkblue}\begin{pmatrix}
+    0 \\ 0
+  \end{pmatrix}\color{black}, \color{darkred} \begin{pmatrix}
+  \sigma & 0  \\
+  0 & \sigma
+  \end{pmatrix}
+  \color{black}\rangle$ &
+  $ \displaystyle \begin{pmatrix}
+  \color{darkred} \sigma & \color{darkred} 0 & \color{darkblue} 0 \\
+  \color{darkred} 0 & \color{darkred} \sigma & \color{darkblue} 0 \\
+  0 & 0 & 1
+  \end{pmatrix}$ &
+  \parbox[c][2cm][c]{0.20\textwidth}{\centering\blueSquareScale} \\
+  \hline
+\end{NiceTabular}}

@@ -9,4 +9,5 @@ bench.html
 *.prof
 .code-workspace
 Makefile
+!doc/Makefile
 Example.hs
