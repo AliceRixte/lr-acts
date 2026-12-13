@@ -173,7 +173,7 @@ instance Num a => LActDistrib (V2 a) (M22 a)
 instance Num a => LActNeutral (V2 a) (M22 a)
 ```
 
-When these $4$ laws are verified, both `(s <>$)` and `(<>$x)` are morphisms of monoids. Hence we say it is an __action by morphism of monoids__. `lr-acts` declares for us a constraint synonym `LActMnMorph`.
+When these $4$ laws are verified, `(s <>$)` is a morphism of monoids for each actor `s`. Hence we say it is an __action by morphism of monoids__. `lr-acts` declares for us a constraint synonym `LActMnMorph`.
 
 ### Affine transformations are a semi-direct product
 
@@ -218,16 +218,46 @@ Just like matrices, the pairs $\langle \vec{v}, \mathsf{A}\rangle$ are __represe
 We can define an action of affine pairs $\langle \vec{v}, \mathsf{A}\rangle$  on position vectors as follows
 $$ \langle v, A \rangle \cdot  \vec{x} = A \vec{x} + \vec{v} $$
 
-In other words, we are converting a pair  $\langle \vec{v}, \mathsf{A}\rangle$ to a affine transformation $\vec{x} \mapsto A \vec{x} + \vec{v}$. This is an action by morphism of monoids, because
+In other words, we are converting a pair $\langle \vec{v}, \mathsf{A}\rangle$ to an affine transformation $\vec{x} \mapsto \mathsf{A} \vec{x} + \vec{v}$.
+
+
+This is a monoid action.
+
+``` haskell
+instance Num a => LAct (V2 a) (Affine a) where
+  LPair translation matrix <>$ v = translation <> (matrix <>$ v)
+```
 
 1. __Semigroup action__ :
   $$\begin{array}{c l}
     \langle \vec{v}, \mathsf{A}\rangle \cdot \big(\langle \vec{w}, \mathsf{B}\rangle \cdot \vec{x}\big)
     & =  \mathsf{A}(\mathsf{B}\vec{x} + \vec{w}) +\vec{v} \\
     & =  \mathsf{A}\mathsf{B}\vec{x} + \mathsf{A}\vec{w} +\vec{v} \\
-    & =  \langle \vec{v} + \mathsf{A}\vec{w} , \mathsf{AB}\rangle \cdot \vec{x}
+    & =  \langle \vec{v} + \mathsf{A}\vec{w} , \mathsf{AB}\rangle \cdot \vec{x} \\
+    & =  \big(\langle \vec{v}, \mathsf{A}\rangle \cdot \langle \vec{w}, \mathsf{B}\rangle\big) \cdot \vec{x}
   \end{array}$$
-2. __Monoid action__ :
+2. __Monoid action__ : $\langle \vec{0}, \mathsf{I}_2 \rangle \cdot \vec{x} = \mathsf{I}_2\vec{x} + \vec{0} = \vec{x}$
+
+However, this action is nor distributive, nor neutral preserving, because
+1. __Distributivity fails__ :
+  $$\begin{array}{r l}
+    \langle \vec{v}, \mathsf{A}\rangle \cdot (\vec{x} + \vec{y})
+    & = \mathsf{A}\vec{x} + \mathsf{A}\vec{y} + \vec{v} \\
+    (\langle \vec{v}, \mathsf{A}\rangle \cdot \vec{x}) +
+    (\langle \vec{v}, \mathsf{A}\rangle \cdot \vec{y})
+    & = \mathsf{A}\vec{x} + \mathsf{A}\vec{y} + 2\vec{v}
+  \end{array}$$
+1. __Neutral preservation fails__ : $\langle \vec{v}, \mathsf{A}\rangle \cdot \vec{0}
+    = \mathsf{A}\vec{0} + \vec{v} = \vec{v} \neq \vec{0}$
+
+Hence, we only add two properties :
+
+``` haskell
+instance Num a => LActSg (V2 a) (Affine2 a)
+instance Num a => LActMn (V2 a) (Affine2 a)
+```
+
+We now have a monoid of affine transformations, which can be applied to a vector thanks to a monoid action.
 
 ### Composition of straight lines
 
@@ -262,24 +292,8 @@ instance Num x => LActDistrib (Sum x) (Product x)
 instance Num x => LActNeutral (Sum x) (Product x)
 ```
 
+## Conclusion
 
+By studying action properties, we get general constructions, such as the semidirect product, which abstracts many monoid constructions, including affine transformations.
 
-## Right actions
-
-Right actions are symmetric to left actions. They also convert elements of `s`to `x -> x`, but on the right :
-
-``` haskell
-($<>) :: RAct x s => x -> s -> x
-```
-
-To convert `s` to a function, one can write  `($<> s) :: x -> x`. The main difference with left actions is that, the operation of the semigroup `s` to the __reverse__ function composition, i.e.
-
-``` haskell
-($<> t) . ($<> s) === ($<> (s <> t))
-```
-
-In other words,
-
-``` haskell
-(x $<> s) $<> t == x $<> (s <> t)
-```
+In a second tutorial, we will see that actions allow to give formal foundations to heterogeneous multiplication and addition. We will then introduce right actions, which are symetric to left actions.

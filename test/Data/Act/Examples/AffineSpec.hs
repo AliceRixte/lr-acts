@@ -14,7 +14,7 @@ instance Arbitrary a => Arbitrary (V2 a) where
 instance Arbitrary a => Arbitrary (M22 a) where
   arbitrary = M22 <$> (V2 <$> arbitrary <*> arbitrary)
 
-instance Arbitrary a => Arbitrary (Affine a) where
+instance Arbitrary a => Arbitrary (Affine2 a) where
   arbitrary = LPair <$> arbitrary <*> arbitrary
 
 spec :: Spec

@@ -1,26 +1,15 @@
 
 -- | Two-dimensional affine transformations built from a semidirect product.
 --
--- Matrices are stored as rows and multiply column vectors on the left. The
--- instances assume the scalar operations obey the usual ring laws; for
--- example, floating-point arithmetic only approximates those laws.
+-- For a detailed explanation, see the tutorial in doc/tuto-affine.md
 --
--- Load this example with @cabal repl lr-acts-test@, then:
---
--- >>> :module + Examples.Affine Data.Semidirect
--- >>> let translate = LPair (V2 3 4) mempty :: Affine Integer
--- >>> let rotate = LPair mempty (M22 (V2 (V2 0 (-1)) (V2 1 0))) :: Affine Integer
--- >>> applyAffine (translate <> rotate) (V2 1 2)
--- V2 1 5
--- >>> applyAffine (rotate <> translate) (V2 1 2)
--- V2 (-6) 4
---
--- Composition is right-to-left: @translate <> rotate@ rotates first.
 module Data.Act.Examples.Affine
   ( V2 (..)
   , M22 (..)
-  , Affine
-  , applyAffine
+  , scaling
+  , rotationZ
+  , Affine2
+  , affineCompositionExample
   ) where
 
 import Data.Act
@@ -37,6 +26,13 @@ instance Num a => Monoid (V2 a) where
 
 newtype M22 a = M22 (V2 (V2 a))
   deriving (Eq, Show)
+
+scaling :: Num a => a -> M22 a
+scaling s = M22 (V2 (V2 s 0)
+                    (V2 0 s))
+rotationZ :: Floating a => a -> M22 a
+rotationZ theta = M22 (V2 (V2 (cos theta) (-(sin theta)))
+                          (V2 (sin theta) (cos theta)))
 
 instance Num a => Semigroup (M22 a) where
   M22 (V2 (V2 a b) (V2 c d)) <> M22 (V2 (V2 e f) (V2 g h)) =
@@ -56,7 +52,15 @@ instance Num a => LActDistrib (V2 a) (M22 a)
 instance Num a => LActNeutral (V2 a) (M22 a)
 
 -- | The pair @(translation, matrix)@ represents @v -> translation + matrix*v@.
-type Affine a = LSemidirect (V2 a) (M22 a)
+type Affine2 a = LSemidirect (V2 a) (M22 a)
 
-applyAffine :: Num a => Affine a -> V2 a -> V2 a
-applyAffine (LPair translation matrix) v = translation <> (matrix <>$ v)
+instance Num a => LAct (V2 a) (Affine2 a) where
+  LPair translation matrix <>$ v = translation <> (matrix <>$ v)
+
+instance Num a => LActSg (V2 a) (Affine2 a)
+instance Num a => LActMn (V2 a) (Affine2 a)
+
+affineCompositionExample :: Floating a => Affine2 a
+affineCompositionExample =  LPair (V2 1 0) (rotationZ (pi / 4))
+                              <> LPair (V2 1 0) (scaling 2)
+                              <> LPair (V2 1 0) (scaling (1 / 2))
