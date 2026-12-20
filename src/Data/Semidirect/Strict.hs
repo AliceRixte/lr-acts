@@ -49,6 +49,7 @@ module Data.Semidirect.Strict
 import Data.Default
 import Data.Bifunctor
 import Data.Act
+import Data.Group
 
 -- | A semi-direct product for a left action, where @s@ acts on @x@
 --
@@ -70,6 +71,12 @@ instance LActSgMorph x s
 
 instance LActMnMorph x s => Monoid (LSemidirect x s) where
   mempty = LPair mempty mempty
+
+-- | @'invert' (LPair x s) = LPair ('invert' s <>$ 'invert' x) ('invert' s)@
+instance (LActMnMorph x s, Group x, Group s) => Group (LSemidirect x s) where
+  invert (LPair x s) = LPair (s' <>$ invert x) s'
+    where
+      s' = invert s
 
 instance Functor (LSemidirect x) where
   fmap f a = a {lactor = f (lactor a)}
@@ -121,6 +128,12 @@ instance RActSgMorph x s
 
 instance RActMnMorph x s => Monoid (RSemidirect x s) where
   mempty = RPair mempty mempty
+
+-- | @'invert' (RPair x s) = RPair ('invert' x $<> 'invert' s) ('invert' s)@
+instance (RActMnMorph x s, Group x, Group s) => Group (RSemidirect x s) where
+  invert (RPair x s) = RPair (invert x $<> s') s'
+    where
+      s' = invert s
 
 instance Functor (RSemidirect x) where
   fmap f a = a {ractor = f (ractor a)}

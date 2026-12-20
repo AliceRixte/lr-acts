@@ -55,3 +55,4 @@ and this project adheres to the
 - Instances for `Sum` and `Product`
 - Heterogeneous sum `+$`  and product `*$`
 - Digging actors
+- `Group` instances for `LSemidirect` and `RSemidirect`

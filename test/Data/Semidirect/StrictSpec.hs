@@ -2,6 +2,7 @@ module Data.Semidirect.StrictSpec (spec) where
 
 import Data.Bifunctor (bimap)
 import Data.Default (def)
+import Data.Group (invert)
 import Data.Monoid
 import qualified Data.Semidirect.Strict as Strict
 import Test.Hspec
@@ -11,6 +12,10 @@ import Test.QuickCheck
 spec :: Spec
 spec = do
   describe "LSemidirect" $ do
+    prop "strict left group laws" $
+      \(x :: Rational) (NonZero (s :: Rational)) ->
+        let a = Strict.LPair (Sum x) (Product s)
+        in a <> invert a == mempty && invert a <> a == mempty
     prop "strict left semigroup and monoid laws" $
       \(a :: (Int, Int)) b c ->
         let pair (value, s) = Strict.LPair (Sum value) (Product s)
@@ -36,6 +41,10 @@ spec = do
       mempty `shouldBe`
         Strict.LPair (mempty :: Sum Int) (mempty :: Product Int)
   describe "RSemidirect" $ do
+    prop "strict right group laws" $
+      \(x :: Rational) (NonZero (s :: Rational)) ->
+        let a = Strict.RPair (Sum x) (Product s)
+        in a <> invert a == mempty && invert a <> a == mempty
     prop "strict right semigroup and monoid laws" $
       \(a :: (Int, Int)) b c ->
         let pair (value, s) = Strict.RPair (Sum value) (Product s)
