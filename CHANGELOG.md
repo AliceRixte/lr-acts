@@ -56,3 +56,4 @@ and this project adheres to the
 - Heterogeneous sum `+$`  and product `*$`
 - Digging actors
 - `Group` instances for `LSemidirect` and `RSemidirect`
+- The semidirect products' `(<>)` and `invert` are `INLINE`, so a caller at known types specialises them
