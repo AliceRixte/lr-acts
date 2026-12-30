@@ -64,6 +64,7 @@ module Data.Act.Act
   , LActSgMorph
   , LActNeutral
   , LActMnMorph
+  , LActGpMorph
   -- * Right actions
   , RAct (..)
   , ($+)
@@ -75,6 +76,7 @@ module Data.Act.Act
   , RActSgMorph
   , RActNeutral
   , RActMnMorph
+  , RActGpMorph
   -- * Newtypes for instance derivation
   , ActSelf (..)
   , ActSelf' (..)
@@ -251,6 +253,14 @@ class (LAct x s, Monoid x) => LActNeutral x s
 --
 type LActMnMorph x s = (LActMn x s, LActSgMorph x s, LActNeutral x s)
 
+-- | A left action by morphism of groups i.e. such that @(s <>$)@ is a morphism of
+-- groups.
+--
+-- No additional laws are needed: a morphism of semigroups between two groups
+-- also preserves inverses.
+--
+type LActGpMorph x s = (LActMnMorph x s, Group x, Group s)
+
 
 -- | A right action of a set @s@ on another set @x@.
 --
@@ -325,6 +335,14 @@ class (RAct x s, Monoid x) => RActNeutral x s
 -- @($<> s)@ is a morphism of monoids
 --
 type RActMnMorph x s = (RActMn x s, RActSgMorph x s, RActNeutral x s)
+
+-- | A right action by morphism of groups i.e. such that @($<> s)@ is a morphism of
+-- groups.
+--
+-- No additional laws are needed: a morphism of semigroups between two groups
+-- also preserves inverses.
+--
+type RActGpMorph x s = (RActMnMorph x s, Group x, Group s)
 
 
 

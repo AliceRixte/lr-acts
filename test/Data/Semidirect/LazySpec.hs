@@ -2,6 +2,7 @@ module Data.Semidirect.LazySpec (spec) where
 
 import Data.Bifunctor (bimap)
 import Data.Default (def)
+import Data.Group (invert)
 import Data.Monoid
 import qualified Data.Semidirect.Lazy as Lazy
 import Test.Hspec
@@ -11,6 +12,10 @@ import Test.QuickCheck
 spec :: Spec
 spec = do
   describe "LSemidirect" $ do
+    prop "lazy left group laws" $
+      \(x :: Rational) (NonZero (s :: Rational)) ->
+        let a = Lazy.LPair (Sum x) (Product s)
+        in a <> invert a == mempty && invert a <> a == mempty
     prop "lazy left semigroup and monoid laws" $
       \(a :: (Int, Int)) b c ->
         let pair (value, s) = Lazy.LPair (Sum value) (Product s)
@@ -36,6 +41,10 @@ spec = do
       mempty `shouldBe`
         Lazy.LPair (mempty :: Sum Int) (mempty :: Product Int)
   describe "RSemidirect" $ do
+    prop "lazy right group laws" $
+      \(x :: Rational) (NonZero (s :: Rational)) ->
+        let a = Lazy.RPair (Sum x) (Product s)
+        in a <> invert a == mempty && invert a <> a == mempty
     prop "lazy right semigroup and monoid laws" $
       \(a :: (Int, Int)) b c ->
         let pair (value, s) = Lazy.RPair (Sum value) (Product s)

@@ -29,6 +29,10 @@
 -- No instance for `LActDistrib (Sum Int) (Sum Int)'
 --   arising from a use of `<>'
 --
+-- The same holds for the @'Monoid'@ and @'Group'@ instances of @'LSemidirect'@
+-- (resp. @'RSemidirect'@), which need @'LActMnMorph'@ and @'LActGpMorph'@ (resp.
+-- @'RActMnMorph'@ and @'RActGpMorph'@).
+--
 -----------------------------------------------------------------------------
 
 module Data.Semidirect.Lazy
@@ -48,6 +52,7 @@ module Data.Semidirect.Lazy
 
 import Data.Bifunctor
 import Data.Act
+import Data.Group
 import Data.Default
 
 -- | A semi-direct product for a left action, where @s@ acts on @x@
@@ -64,9 +69,17 @@ instance LActSgMorph x s
   => Semigroup (LSemidirect x s) where
   ~(LPair x s) <> ~(LPair x' s') =
     LPair  (x <> (s <>$ x')) (s <> s')
+  {-# INLINE (<>) #-}
 
 instance LActMnMorph x s => Monoid (LSemidirect x s) where
   mempty = LPair mempty mempty
+
+-- | @'invert' (LPair x s) = LPair ('invert' s <>$ 'invert' x) ('invert' s)@
+instance LActGpMorph x s => Group (LSemidirect x s) where
+  invert ~(LPair x s) = LPair (s' <>$ invert x) s'
+    where
+      s' = invert s
+  {-# INLINE invert #-}
 
 instance (Default x, Default s) => Default (LSemidirect x s) where
   def = LPair def def
@@ -119,9 +132,17 @@ instance RActSgMorph x s
   => Semigroup (RSemidirect x s) where
   ~(RPair x s) <> ~(RPair x' s') =
     RPair  ((x $<> s') <> x') (s <> s')
+  {-# INLINE (<>) #-}
 
 instance RActMnMorph x s => Monoid (RSemidirect x s) where
   mempty = RPair mempty mempty
+
+-- | @'invert' (RPair x s) = RPair ('invert' x $<> 'invert' s) ('invert' s)@
+instance RActGpMorph x s => Group (RSemidirect x s) where
+  invert ~(RPair x s) = RPair (invert x $<> s') s'
+    where
+      s' = invert s
+  {-# INLINE invert #-}
 
 instance Functor (RSemidirect x) where
   fmap f a = a {ractor = f (ractor a)}
