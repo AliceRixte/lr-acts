@@ -55,5 +55,6 @@ and this project adheres to the
 - Instances for `Sum` and `Product`
 - Heterogeneous sum `+$`  and product `*$`
 - Digging actors
+- `LActGpMorph` and `RActGpMorph`, for a group that acts on a group by morphisms
 - `Group` instances for `LSemidirect` and `RSemidirect`
 - The semidirect products' `(<>)` and `invert` are `INLINE`, so a caller at known types specialises them
